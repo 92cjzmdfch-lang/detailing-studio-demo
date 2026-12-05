@@ -248,8 +248,8 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   warmGlow.intensity=9+Math.sin(t*.65+1.5)*3;
   // Foam is applied progressively from the front bumper toward the rear bumper.
   // It remains on the body briefly, then fades away during the rinse stage.
-  const foamCoverage = smooth(.24,.66,progress);
-  const foamVisibility = smooth(.235,.265,progress) * (1-smooth(.70,.82,progress));
+  const foamCoverage = smooth(.20,.40,progress);
+  const foamVisibility = smooth(.19,.21,progress) * (1-smooth(.40,.57,progress));
   const foamShader = foamMaterial.userData.foamShader;
   if(foamShader){
     foamShader.uniforms.uFoamCoverage.value = foamCoverage;
