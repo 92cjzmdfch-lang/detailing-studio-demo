@@ -46,91 +46,61 @@ for(let x=-4;x<=4;x+=2){
 const portalGlow=new THREE.PointLight(0x6ba8d6,18,18);portalGlow.position.set(0,4.5,-5);studio.add(portalGlow);
 const warmGlow=new THREE.PointLight(0xffb879,12,15);warmGlow.position.set(-5,2.6,1);studio.add(warmGlow);
 
-// Fully enclosed premium detailing garage with a clear vehicle exit opening.
+// NOIR premium detailing studio, rebuilt around the visual language of the supplied reference:
+ // open-front dark architectural room, clean graphite walls, bright rectangular ceiling grid,
+ // a wet mirror-like floor and restrained architectural detailing.
 const garage = new THREE.Group(); scene.add(garage);
-const garageWallMat = new THREE.MeshStandardMaterial({color:0x080d14,metalness:.58,roughness:.48});
-const garagePanelMat = new THREE.MeshStandardMaterial({color:0x111a23,metalness:.72,roughness:.32});
-const garageTrimMat = new THREE.MeshStandardMaterial({color:0x263846,metalness:.78,roughness:.3});
-const garageLedMat = new THREE.MeshStandardMaterial({color:0xeaf6ff,emissive:0xb8ddff,emissiveIntensity:3.8});
-const garageWarmMat = new THREE.MeshStandardMaterial({color:0xffd6ad,emissive:0xffb36d,emissiveIntensity:1.7});
-// Solid side walls, rear wall and ceiling make this read as a real indoor bay.
-bar(.32,5.7,14.2,garageWallMat,-6.15,2.85,1.4,garage);
-bar(.32,5.7,14.2,garageWallMat,6.15,2.85,1.4,garage);
-bar(12.3,5.7,.32,garageWallMat,0,2.85,8.35,garage);
-bar(12.3,.32,14.2,garageWallMat,0,5.65,1.4,garage);
-// Interior wall cladding and protective lower wall bands.
+const garageWallMat = new THREE.MeshStandardMaterial({color:0x090d14,metalness:.34,roughness:.72});
+const garagePanelMat = new THREE.MeshStandardMaterial({color:0x111722,metalness:.42,roughness:.48});
+const garageTrimMat = new THREE.MeshStandardMaterial({color:0x26313d,metalness:.7,roughness:.28});
+const garageLedMat = new THREE.MeshStandardMaterial({color:0xf2f8ff,emissive:0xd7eaff,emissiveIntensity:4.5,roughness:.2});
+const garageWarmMat = new THREE.MeshStandardMaterial({color:0xffd7b0,emissive:0xffa85c,emissiveIntensity:2.1});
+const wallLeft=bar(.24,5.6,15,garageWallMat,-6.1,2.8,1.4,garage);
+const wallRight=bar(.24,5.6,15,garageWallMat,6.1,2.8,1.4,garage);
+bar(12.2,5.6,.24,garageWallMat,0,2.8,8.65,garage);
+bar(12.2,.22,15,garageWallMat,0,5.55,1.4,garage);
+// Smooth dark wall panels with narrow vertical reveals, not a bulky garage shutter.
+for(let x=-5.3;x<=5.31;x+=1.06){
+  bar(.018,4.95,.025,garageTrimMat,x,2.75,8.51,garage);
+}
 for(const side of [-1,1]){
-  for(let z=-4.8;z<=7.2;z+=2.0){
-    bar(.045,4.65,.045,garageTrimMat,side*5.96,2.75,z,garage);
-    bar(.08,.08,1.72,garageLedMat,side*5.91,4.95,z,garage);
+  for(let z=-4.8;z<=7.6;z+=2.5){
+    bar(.025,4.95,.025,garageTrimMat,side*5.96,2.75,z,garage);
   }
-  bar(.12,.72,13.5,garagePanelMat,side*5.91,.55,1.4,garage);
+  bar(.035,.045,12.8,garageTrimMat,side*5.94,.42,1.35,garage);
 }
-// Rear wall detailing and large acoustic-style wall panels.
-for(let x=-4.8;x<=4.8;x+=1.6){
-  bar(1.35,3.9,.055,garagePanelMat,x,2.8,8.16,garage);
-  bar(1.12,.035,.07,garageLedMat,x,4.78,8.08,garage);
+// Large crisp rectangular LED ceiling grid, the dominant visual feature from the reference.
+for(let x=-4.65;x<=4.66;x+=1.55){
+  bar(.075,.045,10.6,garageLedMat,x,5.39,1.1,garage);
 }
-// Wide open front portal: two heavy jambs and a deep overhead lintel.
-for(const x of [-5.95,5.95]){
-  bar(.42,5.5,.62,garageTrimMat,x,2.75,-5.72,garage);
-  bar(.12,4.8,.08,garageLedMat,x+(x<0?.25:-.25),2.65,-5.38,garage);
+for(let z=-4.2;z<=6.41;z+=1.52){
+  bar(9.35,.045,.075,garageLedMat,0,5.39,z,garage);
 }
-bar(12.2,.62,.72,garageTrimMat,0,5.28,-5.72,garage);
-bar(10.9,.07,.12,garageLedMat,0,4.92,-5.28,garage);
-// Motorized sectional roller gate: closed across the entrance, lifts above the portal.
-const shutter = new THREE.Group(); garage.add(shutter); shutter.position.set(0,.18,-5.45);
-for(let i=0;i<24;i++){
-  const y=i*.18;
-  bar(10.7,.16,.09,garagePanelMat,0,y,0,shutter);
-  bar(10.72,.025,.105,garageTrimMat,0,y+.075,-.015,shutter);
+// A few soft wall wash lights create depth without clutter.
+for(const x of [-4.6,-2.3,0,2.3,4.6]){
+  const wallWash=new THREE.SpotLight(0xd5e7ff,22,11,Math.PI/5,.8);
+  wallWash.position.set(x,4.85,5.8);
+  wallWash.target.position.set(x,1.4,8.35);
+  garage.add(wallWash,wallWash.target);
 }
-for(const x of [-5.48,5.48]){
-  bar(.10,5.0,.12,garageTrimMat,x,2.5,-5.45,garage);
-}
-// Ceiling light rows and a bright threshold marking the exit.
-for(const z of [-3.6,-.4,2.8,6.0]){
-  bar(8.8,.045,.16,garageLedMat,0,5.43,z,garage);
-  for(const x of [-4.4,4.4]) {
-    const lamp=new THREE.PointLight(0xb9dcff,10,8);lamp.position.set(x,4.95,z);garage.add(lamp);
-  }
-}
-bar(10.8,.035,.16,garageWarmMat,0,.025,-5.05,garage);
-bar(10.8,.035,.16,garageLedMat,0,.025,-6.15,garage);
-const garageFill=new THREE.PointLight(0x9fcfff,22,20);garageFill.position.set(0,4.4,1.8);garage.add(garageFill);
-
-// Three connected work bays: reception, wash and PDR inspection.
-const bayGuides = new THREE.Group(); scene.add(bayGuides);
-const bayFrameMat = new THREE.MeshStandardMaterial({color:0x17232d,metalness:.72,roughness:.3});
-const bayGlowMat = new THREE.MeshStandardMaterial({color:0xd9efff,emissive:0x8fcfff,emissiveIntensity:1.8});
-for (const bx of [-6,0,6]) {
-  for (const bz of [-4.2,4.2]) {
-    bar(.13,4.8,.16,bayFrameMat,bx-4.5,2.4,bz,bayGuides);
-    bar(.13,4.8,.16,bayFrameMat,bx+4.5,2.4,bz,bayGuides);
-  }
-  bar(9.1,.14,.16,bayFrameMat,bx,4.8,-4.2,bayGuides);
-  bar(9.1,.14,.16,bayFrameMat,bx,4.8,4.2,bayGuides);
-  for (const lx of [-3,0,3]) {
-    const strip=bar(.045,.035,7.8,bayGlowMat,bx+lx,4.72,0,bayGuides);
-    strip.material=bayGlowMat;
-  }
-}
+const garageFill=new THREE.PointLight(0xb9d8ff,34,22);
+garageFill.position.set(0,4.25,1.1);garage.add(garageFill);
+const warmEdge=new THREE.PointLight(0xffb879,8,14);
+warmEdge.position.set(-5.3,2.1,-1.5);garage.add(warmEdge);
+// Keep the door controller reference but leave the entrance open, as in the reference studio.
+const shutter = new THREE.Group(); garage.add(shutter); shutter.visible=false;
+// The reference is a single open detailing bay, so remove the old multi-bay frames and PDR gantry.
 const pdrRig = new THREE.Group(); scene.add(pdrRig); pdrRig.position.x=0;
 const pdrMat = new THREE.MeshStandardMaterial({color:0xf0f7ff,emissive:0xa8d9ff,emissiveIntensity:0,roughness:.25});
-for (const x of [-3.05,3.05]) {
-  const upright=bar(.09,3.7,.10,pdrMat,x,1.9,0,pdrRig);
-  const upper=bar(.09,3.7,.10,pdrMat,x,1.9,0,pdrRig);
-  upper.rotation.y=Math.PI/2;
-  upper.position.set(0,1.9,x<0?-3.25:3.25);
+for(const x of [-2.8,2.8]){
+  bar(.045,3.1,.045,pdrMat,x,1.55,-.2,pdrRig);
+  bar(.045,3.1,.045,pdrMat,x,1.55,2.4,pdrRig);
 }
-for (const z of [-3.25,3.25]) {
-  bar(6.2,.08,.08,pdrMat,0,3.75,z,pdrRig);
-}
+for(const z of [-.2,2.4]) bar(5.6,.045,.045,pdrMat,0,3.1,z,pdrRig);
 const pdrSpotA = new THREE.SpotLight(0xd8edff,0,18,Math.PI/5,.55);
 pdrSpotA.position.set(3.5,5,5);pdrSpotA.target.position.set(0,0,0);scene.add(pdrSpotA,pdrSpotA.target);
 const pdrSpotB = new THREE.SpotLight(0xffe2bd,0,18,Math.PI/5,.55);
 pdrSpotB.position.set(-3.5,5,-4);pdrSpotB.target.position.set(0,0,0);scene.add(pdrSpotB,pdrSpotB.target);
-
 
 const car=new THREE.Group();scene.add(car);
 const paint=new THREE.MeshPhysicalMaterial({color:0x151d27,metalness:.9,roughness:.2,clearcoat:1,clearcoatRoughness:.08});
