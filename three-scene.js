@@ -46,6 +46,56 @@ for(let x=-4;x<=4;x+=2){
 const portalGlow=new THREE.PointLight(0x6ba8d6,18,18);portalGlow.position.set(0,4.5,-5);studio.add(portalGlow);
 const warmGlow=new THREE.PointLight(0xffb879,12,15);warmGlow.position.set(-5,2.6,1);studio.add(warmGlow);
 
+// Fully enclosed premium detailing garage with a clear vehicle exit opening.
+const garage = new THREE.Group(); scene.add(garage);
+const garageWallMat = new THREE.MeshStandardMaterial({color:0x101922,metalness:.48,roughness:.62});
+const garagePanelMat = new THREE.MeshStandardMaterial({color:0x1a2732,metalness:.62,roughness:.4});
+const garageTrimMat = new THREE.MeshStandardMaterial({color:0x263846,metalness:.78,roughness:.3});
+const garageLedMat = new THREE.MeshStandardMaterial({color:0xd9efff,emissive:0x8fcfff,emissiveIntensity:2.8});
+const garageWarmMat = new THREE.MeshStandardMaterial({color:0xffd6ad,emissive:0xffb36d,emissiveIntensity:1.7});
+// Solid side walls, rear wall and ceiling make this read as a real indoor bay.
+bar(.32,5.7,14.2,garageWallMat,-6.15,2.85,1.4,garage);
+bar(.32,5.7,14.2,garageWallMat,6.15,2.85,1.4,garage);
+bar(12.3,5.7,.32,garageWallMat,0,2.85,8.35,garage);
+bar(12.3,.32,14.2,garageWallMat,0,5.65,1.4,garage);
+// Interior wall cladding and protective lower wall bands.
+for(const side of [-1,1]){
+  for(let z=-4.8;z<=7.2;z+=2.0){
+    bar(.045,4.65,.045,garageTrimMat,side*5.96,2.75,z,garage);
+    bar(.08,.08,1.72,garageLedMat,side*5.91,4.95,z,garage);
+  }
+  bar(.12,.72,13.5,garagePanelMat,side*5.91,.55,1.4,garage);
+}
+// Rear wall detailing and large acoustic-style wall panels.
+for(let x=-4.8;x<=4.8;x+=1.6){
+  bar(1.35,3.9,.055,garagePanelMat,x,2.8,8.16,garage);
+  bar(1.12,.035,.07,garageLedMat,x,4.78,8.08,garage);
+}
+// Wide open front portal: two heavy jambs and a deep overhead lintel.
+for(const x of [-5.95,5.95]){
+  bar(.42,5.5,.62,garageTrimMat,x,2.75,-5.72,garage);
+  bar(.12,4.8,.08,garageLedMat,x+(x<0?.25:-.25),2.65,-5.38,garage);
+}
+bar(12.2,.62,.72,garageTrimMat,0,5.28,-5.72,garage);
+bar(10.9,.07,.12,garageLedMat,0,4.92,-5.28,garage);
+// Raised sectional shutter is visible above the opening, so the car can pass freely.
+const shutter = new THREE.Group(); garage.add(shutter); shutter.position.set(0,4.55,-5.45);
+for(let i=0;i<5;i++){
+  const slat=bar(10.7,.16,.09,garagePanelMat,0,i*.18,0,shutter);
+  slat.position.y=i*.18;
+  bar(10.72,.025,.105,garageTrimMat,0,i*.18+.075,-.015,shutter);
+}
+// Ceiling light rows and a bright threshold marking the exit.
+for(const z of [-3.6,-.4,2.8,6.0]){
+  bar(8.8,.045,.16,garageLedMat,0,5.43,z,garage);
+  for(const x of [-4.4,4.4]) {
+    const lamp=new THREE.PointLight(0xb9dcff,10,8);lamp.position.set(x,4.95,z);garage.add(lamp);
+  }
+}
+bar(10.8,.035,.16,garageWarmMat,0,.025,-5.05,garage);
+bar(10.8,.035,.16,garageLedMat,0,.025,-6.15,garage);
+const garageFill=new THREE.PointLight(0x9fcfff,22,20);garageFill.position.set(0,4.4,1.8);garage.add(garageFill);
+
 // Three connected work bays: reception, wash and PDR inspection.
 const bayGuides = new THREE.Group(); scene.add(bayGuides);
 const bayFrameMat = new THREE.MeshStandardMaterial({color:0x17232d,metalness:.72,roughness:.3});
