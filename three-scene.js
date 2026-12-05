@@ -105,25 +105,54 @@ const pdrSpotA = new THREE.SpotLight(0xd8edff,0,18,Math.PI/5,.55);
 pdrSpotA.position.set(3.5,5,5);pdrSpotA.target.position.set(0,0,0);scene.add(pdrSpotA,pdrSpotA.target);
 const pdrSpotB = new THREE.SpotLight(0xffe2bd,0,18,Math.PI/5,.55);
 pdrSpotB.position.set(-3.5,5,-4);pdrSpotB.target.position.set(0,0,0);scene.add(pdrSpotB,pdrSpotB.target);
- // Cinematic polishing technician: articulated silhouette, moving arms and orbital polisher.
- const technician = new THREE.Group(); scene.add(technician); technician.position.set(-2.15,0,-1.75); technician.visible=false;
- const suitMat=new THREE.MeshStandardMaterial({color:0x111820,roughness:.82});
- const gloveMat=new THREE.MeshStandardMaterial({color:0x202a33,roughness:.7});
- const skinMat=new THREE.MeshStandardMaterial({color:0x8d7868,roughness:.8});
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.25,.62,5,10),suitMat);torso.position.set(0,1.18,0);torso.rotation.z=-.22;technician.add(torso);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.17,18,14),skinMat);head.position.set(.12,1.72,-.02);technician.add(head);
- const cap=new THREE.Mesh(new THREE.SphereGeometry(.18,18,10,0,Math.PI*2,0,Math.PI/2),suitMat);cap.position.set(.12,1.79,-.02);technician.add(cap);
- const legGeo=new THREE.CylinderGeometry(.095,.12,.78,10);
- for(const x of [-.14,.14]){const leg=new THREE.Mesh(legGeo,suitMat);leg.position.set(x,.42,.02);leg.rotation.z=x*.35;technician.add(leg);}
- function limb(a,b,r,mat,parent){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(B,A);const m=new THREE.Mesh(new THREE.CylinderGeometry(r*.78,r,d.length(),10),mat);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(m);return m;}
- const upperArmA=limb([-.12,1.43,0],[-.48,1.2,-.32],.09,suitMat,technician);
- const foreArmA=limb([-.48,1.2,-.32],[-.82,1.12,-.72],.07,suitMat,technician);
- const upperArmB=limb([.18,1.42,0],[-.12,1.18,-.35],.09,suitMat,technician);
- const foreArmB=limb([-.12,1.18,-.35],[-.58,1.12,-.75],.07,suitMat,technician);
- const hand=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),gloveMat);hand.position.set(-.6,1.1,-.76);technician.add(hand);
- const polisher=new THREE.Group();polisher.position.set(-.65,1.04,-.82);technician.add(polisher);
- const polisherBody=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.24,18),new THREE.MeshStandardMaterial({color:0x333e49,metalness:.65,roughness:.35}));polisherBody.rotation.x=Math.PI/2;polisher.add(polisherBody);
- const pad=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.055,24),new THREE.MeshStandardMaterial({color:0x202a32,roughness:.9}));pad.rotation.x=Math.PI/2;pad.position.z=-.15;polisher.add(pad);
+ // More complete articulated detailing technician: uniform, head, face, shoes, hands and polisher.
+ const technician = new THREE.Group(); scene.add(technician);
+ technician.position.set(-2.15,0,-1.75); technician.visible=false;
+ const suitMat=new THREE.MeshStandardMaterial({color:0x101820,roughness:.86});
+ const suitTrim=new THREE.MeshStandardMaterial({color:0x35424d,metalness:.2,roughness:.65});
+ const gloveMat=new THREE.MeshStandardMaterial({color:0x171c22,roughness:.88});
+ const skinMat=new THREE.MeshStandardMaterial({color:0x987d69,roughness:.82});
+ const shoeMat=new THREE.MeshStandardMaterial({color:0x080b0e,roughness:.8});
+ const makeLimb=(parent,a,b,r,mat)=>{
+   const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(B,A);
+   const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,Math.max(.02,d.length()-r*2),5,10),mat);
+   mesh.position.copy(A).add(B).multiplyScalar(.5);
+   mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
+   mesh.castShadow=true;parent.add(mesh);return mesh;
+ };
+ // Slight forward lean toward the bonnet.
+ const pelvis=new THREE.Mesh(new THREE.BoxGeometry(.48,.34,.28),suitMat);pelvis.position.set(0,.91,0);pelvis.rotation.x=-.12;technician.add(pelvis);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.29,.62,7,14),suitMat);torso.position.set(0,1.34,.03);torso.rotation.x=-.22;torso.rotation.z=-.12;torso.castShadow=true;technician.add(torso);
+ const chestPanel=new THREE.Mesh(new THREE.BoxGeometry(.32,.28,.025),suitTrim);chestPanel.position.set(0,1.48,-.235);chestPanel.rotation.x=-.22;technician.add(chestPanel);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.085,.095,.16,12),skinMat);neck.position.set(.02,1.78,.02);technician.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.19,20,16),skinMat);head.scale.set(.88,1.08,.92);head.position.set(.03,1.96,-.015);head.castShadow=true;technician.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.195,18,10,0,Math.PI*2,0,Math.PI*.58),suitMat);hair.position.set(.03,2.04,-.02);technician.add(hair);
+ const ear=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),skinMat);ear.position.set(-.15,1.96,-.005);technician.add(ear);
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(.035,.10,10),skinMat);nose.rotation.x=Math.PI/2;nose.position.set(.03,1.94,-.19);technician.add(nose);
+ // Bent legs and work shoes.
+ makeLimb(technician,[-.16,.86,.02],[-.27,.43,-.12],.105,suitMat);
+ makeLimb(technician,[.16,.86,.02],[.25,.43,.12],.105,suitMat);
+ makeLimb(technician,[-.27,.43,-.12],[-.24,.13,-.28],.085,suitMat);
+ makeLimb(technician,[.25,.43,.12],[.34,.13,-.08],.085,suitMat);
+ for(const [x,z] of [[-.24,-.31],[.34,-.11]]){
+   const shoe=new THREE.Mesh(new THREE.BoxGeometry(.2,.12,.34),shoeMat);shoe.position.set(x,.075,z);shoe.castShadow=true;technician.add(shoe);
+ }
+ // Shoulder pivots allow a visible, repeated polishing motion.
+ const shoulderA=new THREE.Group();shoulderA.position.set(-.25,1.57,-.02);technician.add(shoulderA);
+ makeLimb(shoulderA,[0,0,0],[-.18,-.18,-.23],.095,suitMat);
+ const elbowA=new THREE.Group();elbowA.position.set(-.18,-.18,-.23);shoulderA.add(elbowA);
+ makeLimb(elbowA,[0,0,0],[-.12,-.16,-.36],.072,suitMat);
+ const gloveA=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),gloveMat);gloveA.position.set(-.12,-.16,-.38);elbowA.add(gloveA);
+ const shoulderB=new THREE.Group();shoulderB.position.set(.23,1.56,-.01);technician.add(shoulderB);
+ makeLimb(shoulderB,[0,0,0],[-.12,-.22,-.25],.095,suitMat);
+ const elbowB=new THREE.Group();elbowB.position.set(-.12,-.22,-.25);shoulderB.add(elbowB);
+ makeLimb(elbowB,[0,0,0],[-.25,-.16,-.32],.072,suitMat);
+ const gloveB=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),gloveMat);gloveB.position.set(-.25,-.16,-.34);elbowB.add(gloveB);
+ const polisher=new THREE.Group();polisher.position.set(-.2,-.23,-.52);elbowB.add(polisher);
+ const polisherBody=new THREE.Mesh(new THREE.CylinderGeometry(.095,.13,.25,20),new THREE.MeshStandardMaterial({color:0x35424c,metalness:.72,roughness:.3}));
+ polisherBody.rotation.x=Math.PI/2;polisher.add(polisherBody);
+ const polisherHandle=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.18,12),gloveMat);polisherHandle.position.set(.08,.08,.02);polisher.add(polisherHandle);
+ const pad=new THREE.Mesh(new THREE.CylinderGeometry(.205,.205,.055,28),new THREE.MeshStandardMaterial({color:0x202a32,roughness:.92}));pad.rotation.x=Math.PI/2;pad.position.z=-.17;polisher.add(pad);
  // Night-time reveal beyond the open studio entrance.
  const exterior=new THREE.Group();scene.add(exterior);
  const streetMat=new THREE.MeshStandardMaterial({color:0x070b10,metalness:.5,roughness:.16});
@@ -307,15 +336,40 @@ async function loadRealBMW(){
         }
       });
       realCar.add(foamCoat);
-      // Spin real wheel/tire meshes in both the car and its temporary foam overlay.
-      const collectWheels = root => root.traverse(object=>{
-        if(object.isMesh && /wheel|tire|tyre/i.test(object.name)){
-          animatedWheels.push({object,lastRotation:object.rotation.x});
-        }
+      // Detect wheel meshes by names first, then by their characteristic low, near-circular bounds.
+      const wheelCandidates=[];
+      model.updateMatrixWorld(true);
+      model.traverse(object=>{
+        if(!object.isMesh || !object.geometry) return;
+        const named=/wheel|tire|tyre|rim|alloy|felge|roue/i.test(object.name||"");
+        object.geometry.computeBoundingBox();
+        const local=object.geometry.boundingBox;
+        if(!local) return;
+        const box=local.clone().applyMatrix4(object.matrixWorld);
+        const size=box.getSize(new THREE.Vector3());
+        const center=box.getCenter(new THREE.Vector3());
+        const shapeWheel=center.y>.18&&center.y<1.05&&size.x<.62&&size.y>.42&&size.z>.42&&Math.abs(center.z)>0.85;
+        if(named||shapeWheel) wheelCandidates.push({object,named,center,size});
       });
-      collectWheels(model);
-      collectWheels(foamCoat);
-      console.info('BMW animated wheel meshes:',animatedWheels.length);
+      // Keep candidates on the four wheel positions; skip broad body panels accidentally matched by name.
+      const wheelMeshes=wheelCandidates.filter(w=>w.size.y>.3&&w.size.z>.3);
+      wheelMeshes.forEach(w=>animatedWheels.push({object:w.object,axis:"x"}));
+      console.info("BMW wheel meshes detected:",wheelMeshes.length,wheelMeshes.map(w=>w.object.name));
+      // The foam overlay is a visual duplicate; collect matching wheel meshes in the same traversal order.
+      const foamWheels=[];
+      if(foamCoat){
+        foamCoat.updateMatrixWorld(true);
+        foamCoat.traverse(object=>{
+          if(!object.isMesh||!object.geometry)return;
+          const named=/wheel|tire|tyre|rim|alloy|felge|roue/i.test(object.name||"");
+          object.geometry.computeBoundingBox();
+          const local=object.geometry.boundingBox;if(!local)return;
+          const box=local.clone().applyMatrix4(object.matrixWorld),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+          const shapeWheel=center.y>.18&&center.y<1.05&&size.x<.62&&size.y>.42&&size.z>.42&&Math.abs(center.z)>.85;
+          if(named||shapeWheel)foamWheels.push(object);
+        });
+      }
+      foamWheels.forEach(object=>animatedWheels.push({object,axis:"x"}));
       car.visible=false;
       console.info('BMW G90 3D model loaded');
     },error=>console.error('BMW model parse error:',error));
@@ -336,20 +390,25 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   // Fixed interior camera. After washing the BMW turns around, reverses out,
   // pauses outside, then drives forward back through the portal into the PDR bay.
   // Seven scroll chapters: arrival, inspection, foam, rinse, polishing, inspection, night reveal.
-  const arrival = smooth(0,.13,progress);
+  const arrival = smooth(0,.16,progress);
   const exit = smooth(.88,1,progress);
-  let carZ = THREE.MathUtils.lerp(3.4,-1.9,arrival);
-  if(progress>.88) carZ=THREE.MathUtils.lerp(-1.9,-10.5,exit);
+  // The BMW rolls into the detailing bay, remains stationary during the service,
+  // then makes a continuous final drive out of the studio.
+  let carZ = THREE.MathUtils.lerp(4.8,-1.8,arrival);
+  if(progress>.88) carZ=THREE.MathUtils.lerp(-1.8,-12.8,exit);
   const polishOn = smooth(.56,.63,progress) * (1-smooth(.78,.84,progress));
   technician.visible=polishOn>.01;
-  technician.position.x=-2.15 + Math.sin(t*1.1)*.025;
-  technician.rotation.y=.08+Math.sin(t*1.4)*.04;
-  upperArmA.rotation.z=Math.sin(t*3.2)*.035;
-  foreArmA.rotation.z=Math.sin(t*3.2+.5)*.045;
-  upperArmB.rotation.z=Math.sin(t*3.2+.3)*.03;
-  foreArmB.rotation.z=Math.sin(t*3.2+.8)*.04;
-  polisher.rotation.z=Math.sin(t*7.5)*.035;
-  pad.rotation.z=t*8;
+  technician.position.x=-2.05 + Math.sin(t*1.1)*.035;
+  technician.position.z=-1.72 + Math.sin(t*1.6)*.025;
+  technician.rotation.y=.10+Math.sin(t*1.4)*.035;
+  shoulderA.rotation.x=Math.sin(t*2.8)*.035;
+  shoulderA.rotation.z=-.10+Math.sin(t*3.1)*.08;
+  elbowA.rotation.x=Math.sin(t*3.1+.4)*.08;
+  shoulderB.rotation.x=Math.sin(t*2.8+.2)*.04;
+  shoulderB.rotation.z=.12+Math.sin(t*3.1+.6)*.075;
+  elbowB.rotation.x=Math.sin(t*3.1+.8)*.09;
+  polisher.rotation.z=Math.sin(t*7.5)*.045;
+  pad.rotation.z=t*9;
   // The camera makes a slow three-quarter orbit, then follows the final night exit.
   const orbit = smooth(.12,.82,progress);
   const camAngle = -.48 + orbit*.42;
@@ -363,12 +422,17 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   realCar.rotation.y=carHeading;
   realCar.position.set(0,car.position.y,carZ);
   const travel = previousCarZ === null ? 0 : carZ - previousCarZ;
+  const wheelSpin = travel / .36;
   if(animatedWheels.length){
-    for(const wheel of animatedWheels) wheel.object.rotation.x += travel / 0.36;
+    for(const wheel of animatedWheels){
+      wheel.object.rotation.x += wheelSpin;
+    }
   }
   previousCarZ = carZ;
-  const travelPhase = Math.min(1,Math.abs(travel)*2);
-  realCar.rotation.z = Math.sin(t*2.2)*.0015 + travelPhase*.002;
+  const travelPhase = Math.min(1,Math.abs(travel)*2.5);
+  const suspension = Math.sin(t*18)*.008*travelPhase;
+  realCar.position.y=car.position.y+suspension;
+  realCar.rotation.z = Math.sin(t*2.2)*.0015 + travelPhase*.003;
   // Entrance and exterior lights rise for the final reveal.
   exterior.visible=progress>.86;
   exterior.traverse(o=>{if(o.isPointLight)o.intensity=85*exit;});
