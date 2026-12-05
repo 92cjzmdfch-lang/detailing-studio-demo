@@ -114,14 +114,50 @@ diffuseColor.rgb = mix(vec3(0.76,0.83,0.88), vec3(0.98,0.99,1.0), clamp(0.48 + f
 };
 let foamCoat = null;
 const BMW_ARCHIVE_URL = 'https://raw.githubusercontent.com/92cjzmdfch-lang/detailing-studio-demo/main/ssets/assets/bmw_g90_m5.glb.zip';
+const BMW_CACHE_KEY = 'noir-bmw-g90-glb-v1';
+function openModelCache(){
+  return new Promise((resolve,reject)=>{
+    if(!('indexedDB' in window)){reject(new Error('IndexedDB unavailable'));return;}
+    const request=indexedDB.open('noir-model-cache',1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('models');
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+  });
+}
+async function readCachedBMW(){
+  const db=await openModelCache();
+  return new Promise((resolve,reject)=>{
+    const request=db.transaction('models','readonly').objectStore('models').get(BMW_CACHE_KEY);
+    request.onsuccess=()=>{db.close();resolve(request.result||null);};
+    request.onerror=()=>{db.close();reject(request.error);};
+  });
+}
+async function saveCachedBMW(binary){
+  const db=await openModelCache();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('models','readwrite');
+    tx.objectStore('models').put(binary,BMW_CACHE_KEY);
+    tx.oncomplete=()=>{db.close();resolve();};
+    tx.onerror=()=>{db.close();reject(tx.error);};
+  });
+}
+async function getBMWBinary(){
+  try{
+    const cached=await readCachedBMW();
+    if(cached) return cached;
+  }catch(error){console.info('BMW local cache unavailable; downloading model.',error);}
+  const response=await fetch(BMW_ARCHIVE_URL);
+  if(!response.ok) throw new Error('BMW archive request failed: '+response.status);
+  const archive=await JSZip.loadAsync(await response.arrayBuffer());
+  const entry=Object.values(archive.files).find(file=>!file.dir&&file.name.toLowerCase().endsWith('.glb'));
+  if(!entry) throw new Error('No .glb model found inside BMW archive');
+  const binary=await entry.async('arraybuffer');
+  try{await saveCachedBMW(binary);}catch(error){console.info('Could not save BMW to local cache.',error);}
+  return binary;
+}
 async function loadRealBMW(){
   try{
-    const response = await fetch(BMW_ARCHIVE_URL);
-    if(!response.ok) throw new Error('BMW archive request failed: '+response.status);
-    const archive = await JSZip.loadAsync(await response.arrayBuffer());
-    const entry = Object.values(archive.files).find(file => !file.dir && file.name.toLowerCase().endsWith('.glb'));
-    if(!entry) throw new Error('No .glb model found inside BMW archive');
-    const binary = await entry.async('arraybuffer');
+    const binary = await getBMWBinary();
     const loader = new GLTFLoader();
     loader.parse(binary,'',gltf=>{
       const model = gltf.scene;
