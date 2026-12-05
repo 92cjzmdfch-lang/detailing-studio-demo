@@ -73,6 +73,8 @@ const foamMaterial = new THREE.MeshPhysicalMaterial({
 foamMaterial.onBeforeCompile = shader => {
   shader.uniforms.uFoamCoverage = {value:0};
   shader.uniforms.uFoamVisibility = {value:0};
+  shader.uniforms.uFoamMinZ = {value:0};
+  shader.uniforms.uFoamLengthZ = {value:4.9};
   shader.uniforms.uFoamTime = {value:0};
   foamMaterial.userData.foamShader = shader;
   shader.vertexShader = shader.vertexShader
@@ -80,10 +82,11 @@ foamMaterial.onBeforeCompile = shader => {
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFoamWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>
-varying vec3 vFoamPosition;
 varying vec3 vFoamWorld;
 uniform float uFoamCoverage;
 uniform float uFoamVisibility;
+uniform float uFoamMinZ;
+uniform float uFoamLengthZ;
 uniform float uFoamTime;
 float foamHash(vec3 p){
   p = fract(p * 0.3183099 + vec3(0.1,0.2,0.3));
@@ -104,18 +107,16 @@ vec3 foamCoord = vFoamWorld * vec3(15.0, 20.0, 15.0);
 float broadFoam = foamNoise(foamCoord * 0.13 + vec3(0.0, uFoamTime * 0.018, 0.0));
 float fineFoam = foamNoise(foamCoord * 0.82 + vec3(uFoamTime * 0.022, 0.0, 0.0));
 float foamVariation = clamp(broadFoam * 0.62 + fineFoam * 0.38, 0.0, 1.0);
-// The wash front travels along the car's length: front bumper (-Z) to rear (+Z).
-float alongCar = clamp((vFoamWorld.z + 2.45) / 4.9, 0.0, 1.0);
-float edgeNoise = foamNoise(foamCoord * 0.22) - 0.5;
-float advancingFront = uFoamCoverage - alongCar + edgeNoise * 0.035;
-float coverageMask = smoothstep(-0.025, 0.045, advancingFront);
+// One continuous wash front moves from the measured front end (-Z) to the rear (+Z).
+float alongCar = clamp((vFoamWorld.z - uFoamMinZ) / max(uFoamLengthZ, 0.001), 0.0, 1.0);
+float coverageMask = 1.0 - smoothstep(uFoamCoverage - 0.012, uFoamCoverage + 0.012, alongCar);
 vec3 bubbleCell = floor(foamCoord * 1.15);
 vec3 bubbleLocal = fract(foamCoord * 1.15) - 0.5;
 float bubbleRadius = 0.13 + foamHash(bubbleCell) * 0.15;
 float bubbleDistance = length(bubbleLocal);
 float bubbleRing = 1.0 - smoothstep(0.012, 0.045, abs(bubbleDistance - bubbleRadius));
 float tinyPores = foamNoise(foamCoord * 3.6);
-float foamBody = 0.72 + foamVariation * 0.18 + tinyPores * 0.10;
+float foamBody = 0.90 + foamVariation * 0.07 + tinyPores * 0.03;
 float foamAlpha = coverageMask * uFoamVisibility * foamBody;
 diffuseColor.a *= foamAlpha;
 diffuseColor.rgb = mix(vec3(0.72,0.80,0.86), vec3(0.98,0.99,1.0), clamp(0.42 + fineFoam * 0.34 + bubbleRing * 0.24, 0.0, 1.0));`);
@@ -178,6 +179,13 @@ async function loadRealBMW(){
       const scale = 4.8 / horizontalSize;
       model.scale.setScalar(scale);
       model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+      model.updateMatrixWorld(true);
+      const fittedBounds = new THREE.Box3().setFromObject(model);
+      const foamShader = foamMaterial.userData.foamShader;
+      if(foamShader){
+        foamShader.uniforms.uFoamMinZ.value = fittedBounds.min.z;
+        foamShader.uniforms.uFoamLengthZ.value = Math.max(fittedBounds.max.z-fittedBounds.min.z,0.001);
+      }
       model.traverse(object=>{
         if(object.isMesh){
           object.castShadow=true;
@@ -240,8 +248,8 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   warmGlow.intensity=9+Math.sin(t*.65+1.5)*3;
   // Foam is applied progressively from the front bumper toward the rear bumper.
   // It remains on the body briefly, then fades away during the rinse stage.
-  const foamCoverage = smooth(.25,.62,progress);
-  const foamVisibility = smooth(.245,.275,progress) * (1-smooth(.70,.82,progress));
+  const foamCoverage = smooth(.24,.66,progress);
+  const foamVisibility = smooth(.235,.265,progress) * (1-smooth(.70,.82,progress));
   const foamShader = foamMaterial.userData.foamShader;
   if(foamShader){
     foamShader.uniforms.uFoamCoverage.value = foamCoverage;
