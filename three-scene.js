@@ -78,12 +78,15 @@ for(const x of [-5.95,5.95]){
 }
 bar(12.2,.62,.72,garageTrimMat,0,5.28,-5.72,garage);
 bar(10.9,.07,.12,garageLedMat,0,4.92,-5.28,garage);
-// Raised sectional shutter is visible above the opening, so the car can pass freely.
-const shutter = new THREE.Group(); garage.add(shutter); shutter.position.set(0,4.55,-5.45);
-for(let i=0;i<5;i++){
-  const slat=bar(10.7,.16,.09,garagePanelMat,0,i*.18,0,shutter);
-  slat.position.y=i*.18;
-  bar(10.72,.025,.105,garageTrimMat,0,i*.18+.075,-.015,shutter);
+// Motorized sectional roller gate: closed across the entrance, lifts above the portal.
+const shutter = new THREE.Group(); garage.add(shutter); shutter.position.set(0,.18,-5.45);
+for(let i=0;i<24;i++){
+  const y=i*.18;
+  bar(10.7,.16,.09,garagePanelMat,0,y,0,shutter);
+  bar(10.72,.025,.105,garageTrimMat,0,y+.075,-.015,shutter);
+}
+for(const x of [-5.48,5.48]){
+  bar(.10,5.0,.12,garageTrimMat,x,2.5,-5.45,garage);
 }
 // Ceiling light rows and a bright threshold marking the exit.
 for(const z of [-3.6,-.4,2.8,6.0]){
@@ -112,7 +115,7 @@ for (const bx of [-6,0,6]) {
     strip.material=bayGlowMat;
   }
 }
-const pdrRig = new THREE.Group(); scene.add(pdrRig); pdrRig.position.x=6;
+const pdrRig = new THREE.Group(); scene.add(pdrRig); pdrRig.position.x=0;
 const pdrMat = new THREE.MeshStandardMaterial({color:0xf0f7ff,emissive:0xa8d9ff,emissiveIntensity:0,roughness:.25});
 for (const x of [-3.05,3.05]) {
   const upright=bar(.09,3.7,.10,pdrMat,x,1.9,0,pdrRig);
@@ -124,9 +127,9 @@ for (const z of [-3.25,3.25]) {
   bar(6.2,.08,.08,pdrMat,0,3.75,z,pdrRig);
 }
 const pdrSpotA = new THREE.SpotLight(0xd8edff,0,18,Math.PI/5,.55);
-pdrSpotA.position.set(3.5,5,9);pdrSpotA.target.position.set(6,0,0);scene.add(pdrSpotA,pdrSpotA.target);
+pdrSpotA.position.set(3.5,5,5);pdrSpotA.target.position.set(0,0,0);scene.add(pdrSpotA,pdrSpotA.target);
 const pdrSpotB = new THREE.SpotLight(0xffe2bd,0,18,Math.PI/5,.55);
-pdrSpotB.position.set(8.5,5,-8);pdrSpotB.target.position.set(6,0,0);scene.add(pdrSpotB,pdrSpotB.target);
+pdrSpotB.position.set(-3.5,5,-4);pdrSpotB.target.position.set(0,0,0);scene.add(pdrSpotB,pdrSpotB.target);
 
 
 const car=new THREE.Group();scene.add(car);
@@ -315,29 +318,41 @@ new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resi
 const clock=new THREE.Clock();
 function smooth(a,b,x){const q=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return q*q*(3-2*q);}
 function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
-  // Camera stays inside the detailing bay, looking toward the open entrance.
-  // The BMW exits through the portal, reverses back inside for the foam wash,
-  // then rolls deeper into the bay for the final inspection.
+  // Fixed interior camera. After washing the BMW turns around, reverses out,
+  // pauses outside, then drives forward back through the portal into the PDR bay.
   const driveOut = smooth(0,.24,progress);
   const reverseToWash = smooth(.24,.38,progress);
-  const rollToInspection = smooth(.68,.84,progress);
+  const turnForReverse = smooth(.68,.75,progress);
+  const reverseOutAfterWash = smooth(.75,.83,progress);
+  const forwardIntoPDR = smooth(.87,.98,progress);
   let carZ;
   if(progress < .24){
     carZ = THREE.MathUtils.lerp(1.4,-7.2,driveOut);
   }else if(progress < .38){
     carZ = THREE.MathUtils.lerp(-7.2,-1.9,reverseToWash);
-  }else if(progress < .68){
+  }else if(progress < .75){
     carZ = -1.9;
+  }else if(progress < .83){
+    carZ = THREE.MathUtils.lerp(-1.9,-7.2,reverseOutAfterWash);
+  }else if(progress < .87){
+    carZ = -7.2;
   }else{
-    carZ = THREE.MathUtils.lerp(-1.9,1.1,rollToInspection);
+    carZ = THREE.MathUtils.lerp(-7.2,1.1,forwardIntoPDR);
   }
   camera.position.set(0,4.35,6.55);
   camera.lookAt(0,1.05,-2.15);
   camera.fov=43;camera.updateProjectionMatrix();
-  car.rotation.y=.04;
+  const carHeading = Math.PI * turnForReverse;
+  car.rotation.y=carHeading;
   car.position.set(0,.015+Math.sin(t*1.4)*.012,carZ);
-  realCar.rotation.y=car.rotation.y;
+  realCar.rotation.y=carHeading;
   realCar.position.set(0,car.position.y,carZ);
+  // The powered sectional door opens for every crossing and closes when the car clears it.
+  const firstPassGate = smooth(0,.06,progress) * (1-smooth(.38,.44,progress));
+  const reverseExitGate = smooth(.66,.71,progress) * (1-smooth(.80,.84,progress));
+  const forwardEntryGate = smooth(.84,.89,progress) * (1-smooth(.96,1.0,progress));
+  const gateOpen = Math.max(firstPassGate,reverseExitGate,forwardEntryGate);
+  shutter.position.y=.18+4.85*gateOpen;
   const foamShaderForOffset = foamMaterial.userData.foamShader;
   if(foamShaderForOffset){
     foamShaderForOffset.uniforms.uFoamMinZ.value = fittedFoamMinZ + carZ;
@@ -359,7 +374,7 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   }
   // Water mist is limited to the wash bay; PDR inspection lighting comes on in bay three.
   spray.material.opacity = .52 * smooth(.57,.62,progress) * (1-smooth(.68,.73,progress));
-  const pdrOn = smooth(.73,.84,progress);
+  const pdrOn = smooth(.92,.985,progress);
   pdrRig.visible = pdrOn > .01;
   pdrMat.emissiveIntensity = 3.8*pdrOn;
   pdrSpotA.intensity = 85*pdrOn;
