@@ -354,9 +354,9 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   const orbit = smooth(.12,.82,progress);
   const camAngle = -.48 + orbit*.42;
   const followZ = progress>.88 ? THREE.MathUtils.lerp(-2.1,-8.4,exit) : -1.9;
-  camera.position.set(Math.sin(camAngle)*8.8,2.85,followZ+Math.cos(camAngle)*8.8);
+  camera.position.set(Math.sin(camAngle)*7.6,2.55,followZ+Math.cos(camAngle)*7.6);
   camera.lookAt(0,.9,progress>.88?carZ: -1.9);
-  camera.fov=42;camera.updateProjectionMatrix();
+  camera.fov=38;camera.updateProjectionMatrix();
   const carHeading = progress>.88 ? 0 : 0;
   car.rotation.y=carHeading;
   car.position.set(0,.015+Math.sin(t*1.4)*.009,carZ);
@@ -383,8 +383,8 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   warmGlow.intensity=9+Math.sin(t*.65+1.5)*3;
   // Foam is applied progressively from the front bumper toward the rear bumper.
   // It remains on the body briefly, then fades away during the rinse stage.
-  const foamCoverage = smooth(.36,.57,progress);
-  const foamVisibility = smooth(.35,.37,progress) * (1-smooth(.57,.67,progress));
+  const foamCoverage = smooth(.29,.45,progress);
+  const foamVisibility = smooth(.28,.31,progress) * (1-smooth(.46,.52,progress));
   const foamShader = foamMaterial.userData.foamShader;
   if(foamShader){
     foamShader.uniforms.uFoamCoverage.value = foamCoverage;
@@ -392,8 +392,8 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
     foamShader.uniforms.uFoamTime.value = t;
   }
   // Water mist is limited to the wash bay; PDR inspection lighting comes on in bay three.
-  spray.material.opacity = .52 * smooth(.57,.62,progress) * (1-smooth(.68,.73,progress));
-  const pdrOn = smooth(.92,.985,progress);
+  spray.material.opacity = .62 * smooth(.44,.49,progress) * (1-smooth(.57,.62,progress));
+  const pdrOn = smooth(.80,.86,progress);
   pdrRig.visible = pdrOn > .01;
   pdrMat.emissiveIntensity = 3.8*pdrOn;
   pdrSpotA.intensity = 85*pdrOn;
