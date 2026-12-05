@@ -7,7 +7,7 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
 renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x090e14,.035);
-const camera=new THREE.PerspectiveCamera(35,canvas.clientWidth/canvas.clientHeight,.1,80);
+const camera=new THREE.PerspectiveCamera(38,canvas.clientWidth/canvas.clientHeight,.1,100);
 scene.add(new THREE.HemisphereLight(0xc8e4ff,0x11151a,2));
 const key=new THREE.DirectionalLight(0xe7f3ff,3.4);key.position.set(-4,8,5);key.castShadow=true;scene.add(key);
 const rim=new THREE.SpotLight(0xb8d9ff,120,25,Math.PI/5,.6);rim.position.set(4,7,-5);scene.add(rim);
@@ -199,6 +199,24 @@ pdrSpotB.position.set(-3.5,5,-4);pdrSpotB.target.position.set(0,0,0);scene.add(p
    }
  }
  loadNoirWorkers();
+ // Foam and rinse water collect as a soft irregular halo around the tyres,
+ // matching the reference's opening wash shot.
+ const washFoam=new THREE.Group();scene.add(washFoam);
+ const foamRingMat=new THREE.MeshPhysicalMaterial({color:0xe9f1f5,roughness:.22,metalness:.02,transparent:true,opacity:.0,clearcoat:.8,clearcoatRoughness:.12,side:THREE.DoubleSide});
+ const foamRing=new THREE.Mesh(new THREE.TorusGeometry(1,.12,12,100),foamRingMat);
+ foamRing.rotation.x=-Math.PI/2;foamRing.scale.set(2.15,1,2.95);foamRing.position.y=.035;washFoam.add(foamRing);
+ const foamInner=new THREE.Mesh(new THREE.TorusGeometry(1,.055,10,90),foamRingMat);
+ foamInner.rotation.x=-Math.PI/2;foamInner.scale.set(2.35,1,3.12);foamInner.position.y=.026;washFoam.add(foamInner);
+ for(let i=0;i<42;i++){
+   const a=i/42*Math.PI*2,rx=2.1+(Math.random()-.5)*.28,rz=2.9+(Math.random()-.5)*.34;
+   const bubble=new THREE.Mesh(new THREE.SphereGeometry(.035+Math.random()*.065,8,6),foamRingMat);
+   bubble.position.set(Math.cos(a)*rx,.035+Math.random()*.015,Math.sin(a)*rz);
+   bubble.scale.y=.25;washFoam.add(bubble);
+ }
+ // Wet floor sheen and a soft reflection pool beneath the BMW.
+ const wetPool=new THREE.Mesh(new THREE.CircleGeometry(3.9,64),new THREE.MeshPhysicalMaterial({color:0x26323b,metalness:.78,roughness:.12,transparent:true,opacity:.34,clearcoat:1,clearcoatRoughness:.04}));
+ wetPool.rotation.x=-Math.PI/2;wetPool.scale.set(1,.72,1);wetPool.position.set(0,.006,-1.8);scene.add(wetPool);
+
 
  // Night-time reveal beyond the open studio entrance.
  const exterior=new THREE.Group();scene.add(exterior);
@@ -434,102 +452,78 @@ new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resi
 const clock=new THREE.Clock();
 function smooth(a,b,x){const q=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return q*q*(3-2*q);}
 function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
-  // Fixed interior camera. After washing the BMW turns around, reverses out,
-  // pauses outside, then drives forward back through the portal into the PDR bay.
-  // Seven scroll chapters: arrival, inspection, foam, rinse, polishing, inspection, night reveal.
-  const arrival = smooth(0,.16,progress);
-  const exit = smooth(.88,1,progress);
-  // The BMW rolls into the detailing bay, remains stationary during the service,
-  // then makes a continuous final drive out of the studio.
-  let carZ = THREE.MathUtils.lerp(4.8,-1.8,arrival);
-  if(progress>.88) carZ=THREE.MathUtils.lerp(-1.8,-12.8,exit);
-  const polishOn = smooth(.56,.63,progress) * (1-smooth(.78,.84,progress));
-
-  technician.visible=noirWorkers.length===0 && polishOn>.01;
+  // Fixed cinematic front three-quarter camera, matching the reference composition.
+  const exit=smooth(.84,1,progress);
+  const carZ=THREE.MathUtils.lerp(-1.8,-13.2,exit);
+  const firstWorker=smooth(.16,.21,progress)*(1-smooth(.31,.36,progress));
+  const twoWorkers=smooth(.31,.36,progress)*(1-smooth(.52,.57,progress));
+  const revealWorker=smooth(.68,.73,progress)*(1-smooth(.81,.86,progress));
+  const polishAmount=Math.max(firstWorker,twoWorkers);
+  technician.visible=false;
   noirWorkers.forEach((worker,index)=>{
-    worker.root.visible=polishOn>.01;
-    const wave=Math.sin(t*2.7+worker.phase);
-    worker.root.position.y=Math.abs(wave)*.012;
-    // Small independent upper-body/arm adjustments simulate two people leaning
-    // and making overlapping, controlled passes across the bonnet.
+    const visibleAmount=index===0?Math.max(firstWorker,twoWorkers,revealWorker):twoWorkers;
+    worker.root.visible=visibleAmount>.015;
+    const wave=Math.sin(t*2.35+worker.phase);
+    const isReveal=index===1&&revealWorker>firstWorker;
+    if(isReveal){
+      worker.root.position.set(2.55,0,-.55);
+      worker.root.rotation.y=-Math.PI/2;
+    }else{
+      const side=index===0?-1:1;
+      worker.root.position.set(side*(2.08+Math.sin(t*1.1+worker.phase)*.055),0,-2.05+Math.sin(t*1.55+worker.phase)*.045);
+      worker.root.rotation.y=side<0?Math.PI/2:-Math.PI/2;
+    }
+    worker.root.position.y=Math.abs(wave)*.008;
     worker.bones.forEach(({bone,base})=>{
       const name=(bone.name||'').toLowerCase();
       bone.rotation.copy(base);
       if(/upperarm|shoulder|arm.?l|arm.?r|leftarm|rightarm/.test(name)){
-        bone.rotation.x += .035 + wave*.035;
-        bone.rotation.z += (index===0?-.045:.045) + wave*.025;
+        bone.rotation.x+=isReveal?.24:.48+wave*.055;
+        bone.rotation.z+=(index===0?-.22:.22)+wave*.045;
       }else if(/forearm|lowerarm|elbow/.test(name)){
-        bone.rotation.x += .055 + Math.sin(t*3.4+worker.phase)*.045;
+        bone.rotation.x+=isReveal?.18:.62+Math.sin(t*2.8+worker.phase)*.075;
       }else if(/spine|chest/.test(name)){
-        bone.rotation.x += -.045 + Math.sin(t*1.6+worker.phase)*.012;
+        bone.rotation.x+=isReveal?.12:.20+Math.sin(t*1.3+worker.phase)*.018;
       }
     });
   });
-
-  technician.position.x=-2.05 + Math.sin(t*1.1)*.035;
-  technician.position.z=-1.72 + Math.sin(t*1.6)*.025;
-  technician.rotation.y=.10+Math.sin(t*1.4)*.035;
-  shoulderA.rotation.x=Math.sin(t*2.8)*.035;
-  shoulderA.rotation.z=-.10+Math.sin(t*3.1)*.08;
-  elbowA.rotation.x=Math.sin(t*3.1+.4)*.08;
-  shoulderB.rotation.x=Math.sin(t*2.8+.2)*.04;
-  shoulderB.rotation.z=.12+Math.sin(t*3.1+.6)*.075;
-  elbowB.rotation.x=Math.sin(t*3.1+.8)*.09;
-  polisher.rotation.z=Math.sin(t*7.5)*.045;
-  pad.rotation.z=t*9;
-  // The camera makes a slow three-quarter orbit, then follows the final night exit.
-  const orbit = smooth(.12,.82,progress);
-  const camAngle = -.48 + orbit*.42;
-  const followZ = progress>.88 ? THREE.MathUtils.lerp(-2.1,-8.4,exit) : -1.9;
-  camera.position.set(Math.sin(camAngle)*7.6,2.55,followZ+Math.cos(camAngle)*7.6);
-  camera.lookAt(0,.9,progress>.88?carZ: -1.9);
+  // Keep the same framing while the BMW leaves through the open studio portal.
+  camera.position.set(-6.3,2.95,-7.2);
+  camera.lookAt(0,.88,-1.45);
   camera.fov=38;camera.updateProjectionMatrix();
-  const carHeading = progress>.88 ? 0 : 0;
-  car.rotation.y=carHeading;
-  car.position.set(0,.015+Math.sin(t*1.4)*.009,carZ);
-  realCar.rotation.y=carHeading;
+  car.position.set(0,.012+Math.sin(t*1.4)*.006,carZ);
   realCar.position.set(0,car.position.y,carZ);
-  const travel = previousCarZ === null ? 0 : carZ - previousCarZ;
-  const wheelSpin = travel / .36;
-  if(animatedWheels.length){
-    for(const wheel of animatedWheels){
-      wheel.object.rotation.x += wheelSpin;
-    }
-  }
-  previousCarZ = carZ;
-  const travelPhase = Math.min(1,Math.abs(travel)*2.5);
-  const suspension = Math.sin(t*18)*.008*travelPhase;
-  realCar.position.y=car.position.y+suspension;
-  realCar.rotation.z = Math.sin(t*2.2)*.0015 + travelPhase*.003;
-  // Entrance and exterior lights rise for the final reveal.
-  exterior.visible=progress>.86;
-  exterior.traverse(o=>{if(o.isPointLight)o.intensity=85*exit;});
-  const foamShaderForOffset = foamMaterial.userData.foamShader;
-  if(foamShaderForOffset){
-    foamShaderForOffset.uniforms.uFoamMinZ.value = fittedFoamMinZ + carZ;
-  }
-  paint.roughness=.23-progress*.11;glow.intensity=7+progress*8;
-  // Moving light sweep across the ceiling and subtle studio ambience.
-  ceiling.rotation.y=Math.sin(t*.18)*.045;
-  portalGlow.intensity=14+Math.sin(t*.8)*4;
-  warmGlow.intensity=9+Math.sin(t*.65+1.5)*3;
-  // Foam is applied progressively from the front bumper toward the rear bumper.
-  // It remains on the body briefly, then fades away during the rinse stage.
-  const foamCoverage = smooth(.29,.45,progress);
-  const foamVisibility = smooth(.28,.31,progress) * (1-smooth(.46,.52,progress));
-  const foamShader = foamMaterial.userData.foamShader;
+  const travel=previousCarZ===null?0:carZ-previousCarZ;
+  const wheelSpin=travel/.36;
+  animatedWheels.forEach(wheel=>{wheel.object.rotation.x+=wheelSpin;});
+  previousCarZ=carZ;
+  const travelPhase=Math.min(1,Math.abs(travel)*2.5);
+  realCar.position.y=car.position.y+Math.sin(t*18)*.006*travelPhase;
+  realCar.rotation.z=Math.sin(t*2.2)*.0015+travelPhase*.002;
+  exterior.visible=progress>.79;
+  exterior.traverse(o=>{if(o.isPointLight)o.intensity=92*exit;});
+  // Foam is a low, irregular halo around the car during the opening wash scene.
+  const washAmount=smooth(.015,.07,progress)*(1-smooth(.17,.24,progress));
+  foamRingMat.opacity=.82*washAmount;
+  washFoam.position.z=carZ;
+  washFoam.visible=washAmount>.005;
+  wetPool.position.z=carZ;
+  wetPool.material.opacity=.30+.12*washAmount;
+  const foamShader=foamMaterial.userData.foamShader;
   if(foamShader){
-    foamShader.uniforms.uFoamCoverage.value = foamCoverage;
-    foamShader.uniforms.uFoamVisibility.value = foamVisibility;
-    foamShader.uniforms.uFoamTime.value = t;
+    foamShader.uniforms.uFoamMinZ.value=fittedFoamMinZ+carZ;
+    foamShader.uniforms.uFoamCoverage.value=0;
+    foamShader.uniforms.uFoamVisibility.value=0;
+    foamShader.uniforms.uFoamTime.value=t;
   }
-  // Water mist is limited to the wash bay; PDR inspection lighting comes on in bay three.
-  spray.material.opacity = .62 * smooth(.44,.49,progress) * (1-smooth(.57,.62,progress));
-  const pdrOn = smooth(.80,.86,progress);
-  pdrRig.visible = pdrOn > .01;
-  pdrMat.emissiveIntensity = 3.8*pdrOn;
-  pdrSpotA.intensity = 85*pdrOn;
-  pdrSpotB.intensity = 65*pdrOn;
+  spray.material.opacity=.30*washAmount;
+  pdrRig.visible=false;
+  pdrSpotA.intensity=0;pdrSpotB.intensity=0;
+  // A subtle highlight sweep across the car, with the studio architecture fixed.
+  rim.intensity=105+Math.sin(t*.6)*8;
+  warm.intensity=55+Math.sin(t*.45+1.4)*5;
+  paint.roughness=.22;
+  glow.intensity=8+exit*7;
   for(let i=0;i<count;i++){
     arr[i*3+1]-=.012;
     arr[i*3]+=Math.sin(t*.7+i)*.0008;
