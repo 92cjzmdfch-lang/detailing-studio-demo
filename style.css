@@ -7,3 +7,6 @@
 .stage-vignette{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(5,8,11,.72),transparent 48%,rgba(5,8,11,.12)),linear-gradient(0deg,rgba(5,8,11,.65),transparent 30%,rgba(5,8,11,.12))}
 .stage-copy,.stage-bottom{z-index:4;pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.6)}
 @media(max-width:800px){.stage-vignette{background:linear-gradient(90deg,rgba(5,8,11,.58),transparent 90%),linear-gradient(0deg,rgba(5,8,11,.72),transparent 48%)}}
+
+/* ScrollTrigger owns the pinned scene; avoid competing CSS sticky positioning */
+.story-stage{position:relative;top:auto}
