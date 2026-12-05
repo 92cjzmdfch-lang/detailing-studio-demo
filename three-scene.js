@@ -248,7 +248,7 @@ const reflection=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5.3),new THREE.MeshB
 // Load the user's BMW G90 model directly from the ZIP in the public repository.
 const realCar = new THREE.Group();
 realCar.visible=false;
-scene.add(realCar);
+scene.add(realCar); // Vehicle intentionally removed from the visual experience.
 const foamMaterial = new THREE.MeshPhysicalMaterial({
   color:0xf4f8fb, metalness:0, roughness:.29, clearcoat:.5,
   clearcoatRoughness:.16, transparent:true, opacity:1, depthWrite:false,
@@ -446,7 +446,7 @@ async function loadRealBMW(){
     console.error('BMW model load failed; all car placeholders remain hidden.',error);
   }
 }
-loadRealBMW();
+// BMW loading disabled: the vehicle has been removed from the scene.
 
 const count=500,arr=new Float32Array(count*3);for(let i=0;i<count;i++){arr[i*3]=(Math.random()-.5)*6;arr[i*3+1]=Math.random()*4;arr[i*3+2]=(Math.random()-.5)*7;}
 const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(arr,3));const spray=new THREE.Points(pg,new THREE.PointsMaterial({color:0xc8e5f5,size:.035,transparent:true,opacity:0,depthWrite:false}));scene.add(spray);
@@ -458,6 +458,7 @@ function smooth(a,b,x){const q=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return q*q
 function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   // Never allow the legacy green procedural vehicle to reappear during loading or scrolling.
   car.visible=false;
+  realCar.visible=false;
   // Fixed cinematic front three-quarter camera, matching the reference composition.
   const exit=smooth(.84,1,progress);
   const carZ=THREE.MathUtils.lerp(-1.8,-13.2,exit);
