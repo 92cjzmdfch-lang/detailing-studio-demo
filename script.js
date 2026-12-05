@@ -19,8 +19,14 @@ const processClips=[
 ];
 let activeClipScene=-1;
 let latestProgress=0;
+function startProcessVideo(){
+ if(!processVideo||activeClipScene<0)return;
+ const attempt=processVideo.play();
+ if(attempt&&typeof attempt.catch==="function")attempt.catch(()=>processVideo.classList.remove("is-active"));
+}
 function syncProcessVideo(progress,index){
  if(!processVideo)return;
+ latestProgress=progress;
  const clip=processClips.find(item=>item.scene===index);
  if(!clip){
   processVideo.classList.remove("is-active");
@@ -28,24 +34,26 @@ function syncProcessVideo(progress,index){
   activeClipScene=-1;
   return;
  }
- if(activeClipScene!==index){
-  activeClipScene=index;
-  processVideo.classList.remove("is-active");
-  processVideo.pause();
-  processVideo.src=clip.src;
-  processVideo.load();
+ if(activeClipScene===index){
+  if(processVideo.paused&&processVideo.readyState>=2)startProcessVideo();
+  return;
  }
- const localProgress=Math.max(0,Math.min(1,progress*scenes.length-index));
- if(Number.isFinite(processVideo.duration)&&processVideo.duration>0){
-  const target=Math.min(processVideo.duration-.04,localProgress*processVideo.duration);
-  if(Math.abs(processVideo.currentTime-target)>.075){
-   try{processVideo.currentTime=target;}catch(_){}
-  }
- }
+ activeClipScene=index;
+ processVideo.classList.remove("is-active");
+ processVideo.pause();
+ processVideo.loop=true;
+ processVideo.muted=true;
+ processVideo.currentTime=0;
+ processVideo.src=clip.src;
+ processVideo.load();
 }
 if(processVideo){
- processVideo.addEventListener("loadedmetadata",()=>syncProcessVideo(latestProgress,Math.min(scenes.length-1,Math.floor(latestProgress*scenes.length))));
- processVideo.addEventListener("loadeddata",()=>{if(activeClipScene>=0)processVideo.classList.add("is-active");});
+ processVideo.addEventListener("loadeddata",()=>{
+  if(activeClipScene>=0){
+   processVideo.classList.add("is-active");
+   startProcessVideo();
+  }
+ });
  processVideo.addEventListener("error",()=>processVideo.classList.remove("is-active"));
 }
 
