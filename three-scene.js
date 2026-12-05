@@ -155,6 +155,7 @@ diffuseColor.a *= foamAlpha;
 diffuseColor.rgb = mix(vec3(0.72,0.80,0.86), vec3(0.98,0.99,1.0), clamp(0.42 + fineFoam * 0.34 + bubbleRing * 0.24, 0.0, 1.0));`);
 };
 let foamCoat = null;
+let fittedFoamMinZ = 0;
 const BMW_ARCHIVE_URL = 'https://raw.githubusercontent.com/92cjzmdfch-lang/detailing-studio-demo/main/ssets/assets/bmw_g90_m5.glb.zip';
 const BMW_CACHE_KEY = 'noir-bmw-g90-glb-v1';
 function openModelCache(){
@@ -216,7 +217,8 @@ async function loadRealBMW(){
       const fittedBounds = new THREE.Box3().setFromObject(model);
       const foamShader = foamMaterial.userData.foamShader;
       if(foamShader){
-        foamShader.uniforms.uFoamMinZ.value = fittedBounds.min.z;
+        fittedFoamMinZ = fittedBounds.min.z;
+        foamShader.uniforms.uFoamMinZ.value = fittedFoamMinZ;
         foamShader.uniforms.uFoamLengthZ.value = Math.max(fittedBounds.max.z-fittedBounds.min.z,0.001);
       }
       model.traverse(object=>{
@@ -263,25 +265,24 @@ new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resi
 const clock=new THREE.Clock();
 function smooth(a,b,x){const q=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return q*q*(3-2*q);}
 function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
-  // A wider camera path: establishing shot, close side pass, rear orbit and final hero angle.
-  // The BMW physically travels through three adjacent work bays.
-  const driveIn = smooth(0,.20,progress);
-  const moveToWash = smooth(.34,.48,progress);
-  const moveToPDR = smooth(.69,.84,progress);
-  const carX = progress < .30 ? THREE.MathUtils.lerp(-11,-6,driveIn)
-    : progress < .68 ? THREE.MathUtils.lerp(-6,0,moveToWash)
-    : THREE.MathUtils.lerp(0,6,moveToPDR);
-  const orbitStart = Math.max(0,(progress-.72)/.28);
-  const a = -1.05 + progress*2.1 + orbitStart*Math.PI*1.7;
-  const r = progress < .72 ? 12.4 : 10.7;
-  const lift = progress < .72 ? 3.2 : 2.8 + Math.sin(orbitStart*Math.PI)*.55;
-  camera.position.set(carX+Math.sin(a)*r,lift,Math.cos(a)*r);
-  camera.lookAt(carX,.82,0);
-  camera.fov=35-3*Math.sin(progress*Math.PI);camera.updateProjectionMatrix();
-  car.rotation.y=.04+Math.sin(progress*6.28)*.035;
-  car.position.set(carX,.015+Math.sin(t*1.4)*.012,0);
+  // Fixed camera, real forward/reverse travel through the garage opening.
+  // The BMW starts inside, drives out toward the camera, pauses, then reverses back in.
+  const driveOut = smooth(0,.30,progress);
+  const reverseIn = smooth(.68,.96,progress);
+  const carZ = progress < .68
+    ? THREE.MathUtils.lerp(1.4,-7.2,driveOut)
+    : THREE.MathUtils.lerp(-7.2,1.4,reverseIn);
+  camera.position.set(7.8,4.6,-15.5);
+  camera.lookAt(0,1.0,-1.6);
+  camera.fov=36;camera.updateProjectionMatrix();
+  car.rotation.y=.04;
+  car.position.set(0,.015+Math.sin(t*1.4)*.012,carZ);
   realCar.rotation.y=car.rotation.y;
-  realCar.position.set(carX,car.position.y,0);
+  realCar.position.set(0,car.position.y,carZ);
+  const foamShaderForOffset = foamMaterial.userData.foamShader;
+  if(foamShaderForOffset){
+    foamShaderForOffset.uniforms.uFoamMinZ.value = fittedFoamMinZ + carZ;
+  }
   paint.roughness=.23-progress*.11;glow.intensity=7+progress*8;
   // Moving light sweep across the ceiling and subtle studio ambience.
   ceiling.rotation.y=Math.sin(t*.18)*.045;
@@ -310,6 +311,7 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
     if(arr[i*3+1]<0){arr[i*3+1]=3.8;arr[i*3]=(Math.random()-.5)*7;}
   }
   pg.attributes.position.needsUpdate=true;
+  reflection.position.z=carZ;
   reflection.material.opacity=.07+Math.sin(t*1.8)*.02;
   renderer.render(scene,camera);
 }
