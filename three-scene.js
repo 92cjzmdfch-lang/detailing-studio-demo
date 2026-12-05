@@ -247,6 +247,7 @@ const glow=new THREE.PointLight(0x70a9d8,9,7);glow.position.set(0,.4,0);car.add(
 const reflection=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5.3),new THREE.MeshBasicMaterial({color:0x9bbbd0,transparent:true,opacity:.09,side:THREE.DoubleSide}));reflection.rotation.x=-Math.PI/2;reflection.position.y=.005;scene.add(reflection);
 // Load the user's BMW G90 model directly from the ZIP in the public repository.
 const realCar = new THREE.Group();
+realCar.visible=false;
 scene.add(realCar);
 const foamMaterial = new THREE.MeshPhysicalMaterial({
   color:0xf4f8fb, metalness:0, roughness:.29, clearcoat:.5,
@@ -310,7 +311,7 @@ let fittedFoamMinZ = 0;
 const animatedWheels = [];
 let previousCarZ = null;
 const BMW_ARCHIVE_URL = 'https://raw.githubusercontent.com/92cjzmdfch-lang/detailing-studio-demo/main/ssets/assets/bmw_g90_m5.glb.zip';
-const BMW_CACHE_KEY = 'noir-bmw-g90-glb-v1';
+const BMW_CACHE_KEY = 'noir-bmw-g90-glb-v2';
 function openModelCache(){
   return new Promise((resolve,reject)=>{
     if(!('indexedDB' in window)){reject(new Error('IndexedDB unavailable'));return;}
@@ -388,6 +389,7 @@ async function loadRealBMW(){
         }
       });
       realCar.add(model);
+      realCar.visible=true;
       // A second, slightly expanded copy of the same BMW creates a real surface foam layer.
       foamCoat = model.clone(true);
       foamCoat.scale.multiplyScalar(1.0025);
@@ -439,7 +441,9 @@ async function loadRealBMW(){
       console.info('BMW G90 3D model loaded');
     },error=>console.error('BMW model parse error:',error));
   }catch(error){
-    console.error('BMW model load failed; procedural placeholder remains hidden.',error);
+    realCar.visible=false;
+    car.visible=false;
+    console.error('BMW model load failed; all car placeholders remain hidden.',error);
   }
 }
 loadRealBMW();
@@ -452,6 +456,8 @@ new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resi
 const clock=new THREE.Clock();
 function smooth(a,b,x){const q=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return q*q*(3-2*q);}
 function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
+  // Never allow the legacy green procedural vehicle to reappear during loading or scrolling.
+  car.visible=false;
   // Fixed cinematic front three-quarter camera, matching the reference composition.
   const exit=smooth(.84,1,progress);
   const carZ=THREE.MathUtils.lerp(-1.8,-13.2,exit);
