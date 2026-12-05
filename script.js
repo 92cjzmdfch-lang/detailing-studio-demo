@@ -9,7 +9,7 @@ const scenes=[
 ];
 
 const $=s=>document.querySelector(s);
-const processVideo=$("#process-video");
+const processVideos=[$("#process-video"),$("#process-video-next")].filter(Boolean);
 const processClips=[
  {scene:0,src:"https://www.pexels.com/download/video/6872065/"},
  {scene:1,src:"https://www.pexels.com/download/video/6158137/"},
@@ -18,45 +18,69 @@ const processClips=[
  {scene:4,src:"https://www.pexels.com/download/video/6157979/"}
 ];
 let activeClipScene=-1;
-let latestProgress=0;
-function startProcessVideo(){
- if(!processVideo||activeClipScene<0)return;
- const attempt=processVideo.play();
- if(attempt&&typeof attempt.catch==="function")attempt.catch(()=>processVideo.classList.remove("is-active"));
+let activeVideoIndex=0;
+let pendingClipScene=-1;
+function activateLoadedVideo(video,index,scene){
+ if(pendingClipScene!==scene||video.dataset.scene!==String(scene))return;
+ video.classList.add("is-active");
+ const previous=processVideos[activeVideoIndex];
+ activeVideoIndex=index;
+ activeClipScene=scene;
+ pendingClipScene=-1;
+ const play=video.play();
+ if(play&&typeof play.catch==="function")play.catch(()=>{});
+ if(previous&&previous!==video){
+  window.setTimeout(()=>{
+   previous.classList.remove("is-active");
+   previous.pause();
+  },450);
+ }
 }
+function setupProcessVideo(video,index){
+ if(!video)return;
+ video.addEventListener("loadeddata",()=>activateLoadedVideo(video,index,Number(video.dataset.scene)));
+ video.addEventListener("canplay",()=>activateLoadedVideo(video,index,Number(video.dataset.scene)));
+ video.addEventListener("error",()=>{
+  if(video.dataset.retry!=="1"&&video.dataset.scene===String(pendingClipScene)){
+   video.dataset.retry="1";
+   const base=video.dataset.baseSrc||video.src;
+   video.src=base+(base.includes("?")?"&":"?")+"retry=1";
+   video.load();
+  }
+  // Keep the last successfully loaded clip visible if the next source fails.
+ });
+ video.addEventListener("ended",()=>{if(video.loop)video.play().catch(()=>{});});
+}
+processVideos.forEach(setupProcessVideo);
 function syncProcessVideo(progress,index){
- if(!processVideo)return;
- latestProgress=progress;
+ if(!processVideos.length)return;
  const clip=processClips.find(item=>item.scene===index);
  if(!clip){
-  processVideo.classList.remove("is-active");
-  processVideo.pause();
+  pendingClipScene=-1;
+  processVideos.forEach((video,i)=>{
+   if(i!==activeVideoIndex){video.pause();video.classList.remove("is-active");}
+  });
+  const active=processVideos[activeVideoIndex];
+  if(active){active.classList.remove("is-active");active.pause();}
   activeClipScene=-1;
   return;
  }
- if(activeClipScene===index){
-  if(processVideo.paused&&processVideo.readyState>=2)startProcessVideo();
-  return;
- }
- activeClipScene=index;
- processVideo.classList.remove("is-active");
- processVideo.pause();
- processVideo.loop=true;
- processVideo.muted=true;
- processVideo.currentTime=0;
- processVideo.src=clip.src;
- processVideo.load();
+ if(index===activeClipScene||index===pendingClipScene)return;
+ const targetIndex=1-activeVideoIndex;
+ const target=processVideos[targetIndex];
+ if(!target)return;
+ pendingClipScene=index;
+ target.pause();
+ target.classList.remove("is-active");
+ target.dataset.scene=String(index);
+ target.dataset.retry="0";
+ target.dataset.baseSrc=clip.src;
+ target.src=clip.src;
+ target.loop=true;
+ target.muted=true;
+ target.playsInline=true;
+ target.load();
 }
-if(processVideo){
- processVideo.addEventListener("loadeddata",()=>{
-  if(activeClipScene>=0){
-   processVideo.classList.add("is-active");
-   startProcessVideo();
-  }
- });
- processVideo.addEventListener("error",()=>processVideo.classList.remove("is-active"));
-}
-
 const refs={number:$("#step-number"),kicker:$("#step-kicker"),title:$("#step-title"),text:$("#step-text"),label:$("#step-label"),phase:$("#scene-phase"),fill:$("#progress-fill")};
 if(!window.gsap||!window.ScrollTrigger)return;
 gsap.registerPlugin(ScrollTrigger);
