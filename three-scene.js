@@ -1,5 +1,6 @@
 import * as THREE from 'https://esm.sh/three@0.160.0';
 import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import { clone as cloneSkeleton } from 'https://esm.sh/three@0.160.0/examples/jsm/utils/SkeletonUtils.js';
 import JSZip from 'https://esm.sh/jszip@3.10.1';
 const canvas=document.querySelector('#noir3d');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
@@ -153,6 +154,52 @@ pdrSpotB.position.set(-3.5,5,-4);pdrSpotB.target.position.set(0,0,0);scene.add(p
  polisherBody.rotation.x=Math.PI/2;polisher.add(polisherBody);
  const polisherHandle=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.18,12),gloveMat);polisherHandle.position.set(.08,.08,.02);polisher.add(polisherHandle);
  const pad=new THREE.Mesh(new THREE.CylinderGeometry(.205,.205,.055,28),new THREE.MeshStandardMaterial({color:0x202a32,roughness:.92}));pad.rotation.x=Math.PI/2;pad.position.z=-.17;polisher.add(pad);
+ // Load a real rigged mechanic asset and use two independently skinned copies,
+ // matching the two-person hood-work composition in the supplied reference.
+ const noirWorkers=[];
+ const workerAssetURL='https://grab3d.com/dl/mechanic-rigged/mechanic-rigged.glb';
+ async function loadNoirWorkers(){
+   try{
+     const workerGltf=await new GLTFLoader().loadAsync(workerAssetURL);
+     const source=workerGltf.scene;
+     const sourceBox=new THREE.Box3().setFromObject(source);
+     const sourceHeight=Math.max(sourceBox.max.y-sourceBox.min.y,.001);
+     const scale=1.78/sourceHeight;
+     for(let i=0;i<2;i++){
+       const model=cloneSkeleton(source);
+       model.scale.setScalar(scale);
+       model.updateMatrixWorld(true);
+       const bounds=new THREE.Box3().setFromObject(model);
+       model.position.y-=bounds.min.y;
+       model.traverse(o=>{
+         if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}
+         if(o.isMesh&&o.material){
+           const mats=Array.isArray(o.material)?o.material:[o.material];
+           mats.forEach(mat=>{
+             const n=(mat.name||'').toLowerCase();
+             if(mat.color && /(shirt|apron|trouser|pants|overall|cloth|fabric|jacket)/.test(n)){
+               mat.color.set(i===0?0x111820:0x171d24);
+               mat.roughness=.78;
+             }
+           });
+         }
+       });
+       const worker=new THREE.Group();worker.add(model);scene.add(worker);
+       worker.position.set(i===0?-1.48:1.48,0,-3.65);
+       worker.rotation.y=i===0?Math.PI/2:-Math.PI/2;
+       worker.visible=false;
+       const bones=[];
+       model.traverse(o=>{if(o.isBone)bones.push(o);});
+       noirWorkers.push({root:worker,model,bones,phase:i*Math.PI});
+     }
+     technician.visible=false;
+     console.info('NOIR rigged detailing team loaded:',noirWorkers.length);
+   }catch(error){
+     console.warn('Rigged worker asset could not be loaded; keeping local stand-in.',error);
+   }
+ }
+ loadNoirWorkers();
+
  // Night-time reveal beyond the open studio entrance.
  const exterior=new THREE.Group();scene.add(exterior);
  const streetMat=new THREE.MeshStandardMaterial({color:0x070b10,metalness:.5,roughness:.16});
@@ -397,7 +444,27 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   let carZ = THREE.MathUtils.lerp(4.8,-1.8,arrival);
   if(progress>.88) carZ=THREE.MathUtils.lerp(-1.8,-12.8,exit);
   const polishOn = smooth(.56,.63,progress) * (1-smooth(.78,.84,progress));
-  technician.visible=polishOn>.01;
+
+  technician.visible=noirWorkers.length===0 && polishOn>.01;
+  noirWorkers.forEach((worker,index)=>{
+    worker.root.visible=polishOn>.01;
+    const wave=Math.sin(t*2.7+worker.phase);
+    worker.root.position.y=Math.abs(wave)*.012;
+    // Small independent upper-body/arm adjustments simulate two people leaning
+    // and making overlapping, controlled passes across the bonnet.
+    worker.bones.forEach(bone=>{
+      const name=(bone.name||'').toLowerCase();
+      if(/upperarm|shoulder|arm.?l|arm.?r|leftarm|rightarm/.test(name)){
+        bone.rotation.x += .035 + wave*.035;
+        bone.rotation.z += (index===0?-.045:.045) + wave*.025;
+      }else if(/forearm|lowerarm|elbow/.test(name)){
+        bone.rotation.x += .055 + Math.sin(t*3.4+worker.phase)*.045;
+      }else if(/spine|chest/.test(name)){
+        bone.rotation.x += -.045 + Math.sin(t*1.6+worker.phase)*.012;
+      }
+    });
+  });
+
   technician.position.x=-2.05 + Math.sin(t*1.1)*.035;
   technician.position.z=-1.72 + Math.sin(t*1.6)*.025;
   technician.rotation.y=.10+Math.sin(t*1.4)*.035;
