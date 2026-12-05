@@ -65,7 +65,53 @@ const reflection=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5.3),new THREE.MeshB
 // Load the user's BMW G90 model directly from the ZIP in the public repository.
 const realCar = new THREE.Group();
 scene.add(realCar);
-const foamMaterial = new THREE.MeshPhysicalMaterial({color:0xf4f8fb,metalness:0,roughness:.34,clearcoat:.35,clearcoatRoughness:.22,transparent:true,opacity:0,depthWrite:false});
+const foamMaterial = new THREE.MeshPhysicalMaterial({
+  color:0xf4f8fb, metalness:0, roughness:.29, clearcoat:.5,
+  clearcoatRoughness:.16, transparent:true, opacity:1, depthWrite:false,
+  side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-1
+});
+foamMaterial.onBeforeCompile = shader => {
+  shader.uniforms.uFoamCoverage = {value:0};
+  shader.uniforms.uFoamTime = {value:0};
+  foamMaterial.userData.foamShader = shader;
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\\nvarying vec3 vFoamPosition;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\\nvFoamPosition = position;');
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>
+varying vec3 vFoamPosition;
+uniform float uFoamCoverage;
+uniform float uFoamTime;
+float foamHash(vec3 p){
+  p = fract(p * 0.3183099 + vec3(0.1,0.2,0.3));
+  p *= 17.0;
+  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+float foamNoise(vec3 p){
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  f = f*f*(3.0-2.0*f);
+  return mix(mix(mix(foamHash(i),foamHash(i+vec3(1,0,0)),f.x),
+                 mix(foamHash(i+vec3(0,1,0)),foamHash(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(foamHash(i+vec3(0,0,1)),foamHash(i+vec3(1,0,1)),f.x),
+                 mix(foamHash(i+vec3(0,1,1)),foamHash(i+vec3(1,1,1)),f.x),f.y),f.z);
+}`)
+    .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
+vec3 foamCoord = vFoamPosition * vec3(17.0, 23.0, 17.0);
+float broadFoam = foamNoise(foamCoord * 0.16 + vec3(0.0, uFoamTime * 0.025, 0.0));
+float fineFoam = foamNoise(foamCoord * 1.25 + vec3(uFoamTime * 0.035, 0.0, 0.0));
+float foamVariation = clamp(broadFoam * 0.72 + fineFoam * 0.28, 0.0, 1.0);
+float foamDensity = smoothstep(foamVariation - 0.20, foamVariation + 0.20, uFoamCoverage);
+vec3 bubbleCell = floor(foamCoord * 1.35);
+vec3 bubbleLocal = fract(foamCoord * 1.35) - 0.5;
+float bubbleRadius = 0.12 + foamHash(bubbleCell) * 0.16;
+float bubbleDistance = length(bubbleLocal);
+float bubbleRing = 1.0 - smoothstep(0.015, 0.055, abs(bubbleDistance - bubbleRadius));
+float tinyPores = foamNoise(foamCoord * 4.2);
+float foamAlpha = foamDensity * (0.78 + tinyPores * 0.18);
+diffuseColor.a *= foamAlpha;
+diffuseColor.rgb = mix(vec3(0.76,0.83,0.88), vec3(0.98,0.99,1.0), clamp(0.48 + fineFoam * 0.42 + bubbleRing * 0.20, 0.0, 1.0));`);
+};
 let foamCoat = null;
 const BMW_ARCHIVE_URL = 'https://raw.githubusercontent.com/92cjzmdfch-lang/detailing-studio-demo/main/ssets/assets/bmw_g90_m5.glb.zip';
 async function loadRealBMW(){
@@ -104,7 +150,7 @@ async function loadRealBMW(){
       realCar.add(model);
       // A second, slightly expanded copy of the same BMW creates a real surface foam layer.
       foamCoat = model.clone(true);
-      foamCoat.scale.multiplyScalar(1.006);
+      foamCoat.scale.multiplyScalar(1.0025);
       foamCoat.traverse(object=>{
         if(object.isMesh){
           object.material = Array.isArray(object.material)
@@ -150,7 +196,11 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   warmGlow.intensity=9+Math.sin(t*.65+1.5)*3;
   // Foam builds over the paint, stays for a moment, then clears during the rinse.
   const foamOn = smooth(.22,.38,progress) * (1-smooth(.53,.69,progress));
-  foamMaterial.opacity = foamOn * .94;
+  const foamShader = foamMaterial.userData.foamShader;
+  if(foamShader){
+    foamShader.uniforms.uFoamCoverage.value = foamOn;
+    foamShader.uniforms.uFoamTime.value = t;
+  }
   // Fine water mist appears during the rinse stage and fades for the final reveal.
   spray.material.opacity = .52 * smooth(.49,.58,progress) * (1-smooth(.77,.88,progress));
   for(let i=0;i<count;i++){
