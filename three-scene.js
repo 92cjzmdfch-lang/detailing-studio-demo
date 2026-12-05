@@ -72,6 +72,7 @@ const foamMaterial = new THREE.MeshPhysicalMaterial({
 });
 foamMaterial.onBeforeCompile = shader => {
   shader.uniforms.uFoamCoverage = {value:0};
+  shader.uniforms.uFoamVisibility = {value:0};
   shader.uniforms.uFoamTime = {value:0};
   foamMaterial.userData.foamShader = shader;
   shader.vertexShader = shader.vertexShader
@@ -80,7 +81,9 @@ foamMaterial.onBeforeCompile = shader => {
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>
 varying vec3 vFoamPosition;
+varying vec3 vFoamWorld;
 uniform float uFoamCoverage;
+uniform float uFoamVisibility;
 uniform float uFoamTime;
 float foamHash(vec3 p){
   p = fract(p * 0.3183099 + vec3(0.1,0.2,0.3));
@@ -97,20 +100,25 @@ float foamNoise(vec3 p){
                  mix(foamHash(i+vec3(0,1,1)),foamHash(i+vec3(1,1,1)),f.x),f.y),f.z);
 }`)
     .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
-vec3 foamCoord = vFoamPosition * vec3(17.0, 23.0, 17.0);
-float broadFoam = foamNoise(foamCoord * 0.16 + vec3(0.0, uFoamTime * 0.025, 0.0));
-float fineFoam = foamNoise(foamCoord * 1.25 + vec3(uFoamTime * 0.035, 0.0, 0.0));
-float foamVariation = clamp(broadFoam * 0.72 + fineFoam * 0.28, 0.0, 1.0);
-float foamDensity = smoothstep(foamVariation - 0.20, foamVariation + 0.20, uFoamCoverage);
-vec3 bubbleCell = floor(foamCoord * 1.35);
-vec3 bubbleLocal = fract(foamCoord * 1.35) - 0.5;
-float bubbleRadius = 0.12 + foamHash(bubbleCell) * 0.16;
+vec3 foamCoord = vFoamWorld * vec3(15.0, 20.0, 15.0);
+float broadFoam = foamNoise(foamCoord * 0.13 + vec3(0.0, uFoamTime * 0.018, 0.0));
+float fineFoam = foamNoise(foamCoord * 0.82 + vec3(uFoamTime * 0.022, 0.0, 0.0));
+float foamVariation = clamp(broadFoam * 0.62 + fineFoam * 0.38, 0.0, 1.0);
+// The wash front travels along the car's length: front bumper (-Z) to rear (+Z).
+float alongCar = clamp((vFoamWorld.z + 2.45) / 4.9, 0.0, 1.0);
+float edgeNoise = foamNoise(foamCoord * 0.22) - 0.5;
+float advancingFront = uFoamCoverage - alongCar + edgeNoise * 0.035;
+float coverageMask = smoothstep(-0.025, 0.045, advancingFront);
+vec3 bubbleCell = floor(foamCoord * 1.15);
+vec3 bubbleLocal = fract(foamCoord * 1.15) - 0.5;
+float bubbleRadius = 0.13 + foamHash(bubbleCell) * 0.15;
 float bubbleDistance = length(bubbleLocal);
-float bubbleRing = 1.0 - smoothstep(0.015, 0.055, abs(bubbleDistance - bubbleRadius));
-float tinyPores = foamNoise(foamCoord * 4.2);
-float foamAlpha = foamDensity * (0.78 + tinyPores * 0.18);
+float bubbleRing = 1.0 - smoothstep(0.012, 0.045, abs(bubbleDistance - bubbleRadius));
+float tinyPores = foamNoise(foamCoord * 3.6);
+float foamBody = 0.72 + foamVariation * 0.18 + tinyPores * 0.10;
+float foamAlpha = coverageMask * uFoamVisibility * foamBody;
 diffuseColor.a *= foamAlpha;
-diffuseColor.rgb = mix(vec3(0.76,0.83,0.88), vec3(0.98,0.99,1.0), clamp(0.48 + fineFoam * 0.42 + bubbleRing * 0.20, 0.0, 1.0));`);
+diffuseColor.rgb = mix(vec3(0.72,0.80,0.86), vec3(0.98,0.99,1.0), clamp(0.42 + fineFoam * 0.34 + bubbleRing * 0.24, 0.0, 1.0));`);
 };
 let foamCoat = null;
 const BMW_ARCHIVE_URL = 'https://raw.githubusercontent.com/92cjzmdfch-lang/detailing-studio-demo/main/ssets/assets/bmw_g90_m5.glb.zip';
@@ -230,11 +238,14 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   ceiling.rotation.y=Math.sin(t*.18)*.045;
   portalGlow.intensity=14+Math.sin(t*.8)*4;
   warmGlow.intensity=9+Math.sin(t*.65+1.5)*3;
-  // Foam builds over the paint, stays for a moment, then clears during the rinse.
-  const foamOn = smooth(.22,.38,progress) * (1-smooth(.53,.69,progress));
+  // Foam is applied progressively from the front bumper toward the rear bumper.
+  // It remains on the body briefly, then fades away during the rinse stage.
+  const foamCoverage = smooth(.25,.62,progress);
+  const foamVisibility = smooth(.245,.275,progress) * (1-smooth(.70,.82,progress));
   const foamShader = foamMaterial.userData.foamShader;
   if(foamShader){
-    foamShader.uniforms.uFoamCoverage.value = foamOn;
+    foamShader.uniforms.uFoamCoverage.value = foamCoverage;
+    foamShader.uniforms.uFoamVisibility.value = foamVisibility;
     foamShader.uniforms.uFoamTime.value = t;
   }
   // Fine water mist appears during the rinse stage and fades for the final reveal.
