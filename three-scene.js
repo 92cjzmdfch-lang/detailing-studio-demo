@@ -4,7 +4,7 @@ import { clone as cloneSkeleton } from 'https://esm.sh/three@0.160.0/examples/js
 import JSZip from 'https://esm.sh/jszip@3.10.1';
 const canvas=document.querySelector('#noir3d');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
 renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x090e14,.035);
 const camera=new THREE.PerspectiveCamera(38,canvas.clientWidth/canvas.clientHeight,.1,100);
@@ -229,7 +229,7 @@ pdrSpotB.position.set(-3.5,5,-4);pdrSpotB.target.position.set(0,0,0);scene.add(p
  }
 
 
-const car=new THREE.Group();scene.add(car);
+const car=new THREE.Group();scene.add(car);car.visible=false;
 const paint=new THREE.MeshPhysicalMaterial({color:0x151d27,metalness:.9,roughness:.2,clearcoat:1,clearcoatRoughness:.08});
 const glass=new THREE.MeshPhysicalMaterial({color:0x07131e,metalness:.4,roughness:.08,transparent:true,opacity:.96});
 const chrome=new THREE.MeshStandardMaterial({color:0xaab8c2,metalness:1,roughness:.2});
@@ -439,7 +439,7 @@ async function loadRealBMW(){
       console.info('BMW G90 3D model loaded');
     },error=>console.error('BMW model parse error:',error));
   }catch(error){
-    console.error('BMW model load failed; keeping the procedural fallback.',error);
+    console.error('BMW model load failed; procedural placeholder remains hidden.',error);
   }
 }
 loadRealBMW();
