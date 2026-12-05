@@ -339,7 +339,7 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   }else{
     carZ = THREE.MathUtils.lerp(-7.2,1.1,forwardIntoPDR);
   }
-  // Low side-on camera placed just inside the right wall for a strong view of the BMW.
+  // Refreshed low side-on camera angle: placed inside the right wall for a clear full-car view.
   camera.position.set(5.35,1.65,1.15);
   camera.lookAt(0,.88,-2.25);
   camera.fov=48;camera.updateProjectionMatrix();
