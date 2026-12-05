@@ -45,6 +45,10 @@ for(let x=-4;x<=4;x+=2){
 }
 const portalGlow=new THREE.PointLight(0x6ba8d6,18,18);portalGlow.position.set(0,4.5,-5);studio.add(portalGlow);
 const warmGlow=new THREE.PointLight(0xffb879,12,15);warmGlow.position.set(-5,2.6,1);studio.add(warmGlow);
+// Hide the earlier decorative frame system; the rebuilt reference-style room replaces it.
+studio.visible=false;
+ceiling.visible=false;
+grid.visible=false;
 
 // NOIR premium detailing studio, rebuilt around the visual language of the supplied reference:
  // open-front dark architectural room, clean graphite walls, bright rectangular ceiling grid,
