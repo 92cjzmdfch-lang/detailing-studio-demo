@@ -1,10 +1,10 @@
 (() => {
 const scenes=[
- {phase:"01 / THE FOAM WASH",kicker:"01 — DEEP CLEAN",title:"A clean start.<br><em>Every surface.</em>",text:"The BMW rests in a bed of rich foam and water. The detailing process begins.",label:"PRE-WASH"},
- {phase:"02 / THE FIRST DETAILER",kicker:"02 — PAINT CORRECTION",title:"Precision in<br><em>every pass.</em>",text:"One specialist leans over the bonnet, carefully working the paint with a professional polishing machine.",label:"SINGLE-MASTER POLISH"},
- {phase:"03 / TWO-MASTER FINISH",kicker:"03 — TWO SPECIALISTS",title:"Two sides.<br><em>One standard.</em>",text:"A second specialist joins from the opposite side. Both work across the bonnet in coordinated, controlled movements.",label:"DUAL-MASTER POLISH"},
- {phase:"04 / THE REVEAL",kicker:"04 — FINISH REVEAL",title:"Nothing left<br><em>to hide.</em>",text:"The specialists step away. The BMW stands alone beneath the geometric ceiling lights, reflected across the wet floor.",label:"PAINTWORK REVEAL"},
- {phase:"05 / FINAL INSPECTION",kicker:"05 — LIGHT CHECK",title:"The final<br><em>inspection.</em>",text:"A specialist returns with a handheld inspection light, checking the finish panel by panel.",label:"FINAL LIGHT CHECK"},
+ {phase:"01 / THE FOAM WASH",kicker:"01 — DEEP CLEAN",title:"A clean start.<br><em>Every surface.</em>",text:"A careful pre-wash lifts away road film before the paintwork is inspected and corrected.",label:"PRE-WASH"},
+ {phase:"02 / THE FIRST DETAILER",kicker:"02 — PAINT CORRECTION",title:"Precision in<br><em>every pass.</em>",text:"A digital paint gauge helps map the clear coat and plan a careful correction process.",label:"SINGLE-MASTER POLISH"},
+ {phase:"03 / TWO-MASTER FINISH",kicker:"03 — TWO SPECIALISTS",title:"Two sides.<br><em>One standard.</em>",text:"A controlled machine polish refines the surface and restores clarity to the paintwork.",label:"DUAL-MASTER POLISH"},
+ {phase:"04 / THE REVEAL",kicker:"04 — FINISH REVEAL",title:"Nothing left<br><em>to hide.</em>",text:"Careful finishing work brings out clean reflections and a consistent, deep gloss.",label:"PAINTWORK REVEAL"},
+ {phase:"05 / FINAL INSPECTION",kicker:"05 — LIGHT CHECK",title:"The final<br><em>inspection.</em>",text:"A focused inspection light reveals the finish from every angle, panel by panel.",label:"FINAL LIGHT CHECK"},
  {phase:"06 / THE DEPARTURE",kicker:"06 — NIGHT DRIVE",title:"Ready for<br><em>the road.</em>",text:"The studio opens to the night. The BMW rolls out onto the rain-soaked street.",label:"THE NOIR FINISH"}
 ];
 
