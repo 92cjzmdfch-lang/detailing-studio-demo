@@ -21,7 +21,7 @@ function update(progress){
  gsap.to([kicker,title,copy,label,number],{autoAlpha:1,y:0,duration:.25,stagger:.02});
  }});
 }
-ScrollTrigger.create({trigger:".story",start:"top top",end:"bottom bottom",scrub:true,onUpdate:self=>update(self.progress)});
+ScrollTrigger.create({trigger:".story",pin:".story-stage",pinSpacing:false,start:"top top",end:"bottom bottom",scrub:true,anticipatePin:1,invalidateOnRefresh:true,onUpdate:self=>update(self.progress),onRefresh:self=>update(self.progress)});
 gsap.from(".hero-copy > *",{y:25,autoAlpha:0,duration:1,stagger:.12,ease:"power2.out",delay:.2});
 gsap.from(".hero-car-image",{scale:1.08,autoAlpha:0,duration:1.4,ease:"power2.out",delay:.35});
 document.querySelector(".menu-toggle")?.addEventListener("click",()=>{
