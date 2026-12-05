@@ -65,6 +65,8 @@ const reflection=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5.3),new THREE.MeshB
 // Load the user's BMW G90 model directly from the ZIP in the public repository.
 const realCar = new THREE.Group();
 scene.add(realCar);
+const foamMaterial = new THREE.MeshPhysicalMaterial({color:0xf4f8fb,metalness:0,roughness:.34,clearcoat:.35,clearcoatRoughness:.22,transparent:true,opacity:0,depthWrite:false});
+let foamCoat = null;
 const BMW_ARCHIVE_URL = 'https://raw.githubusercontent.com/92cjzmdfch-lang/detailing-studio-demo/main/ssets/assets/bmw_g90_m5.glb.zip';
 async function loadRealBMW(){
   try{
@@ -100,6 +102,19 @@ async function loadRealBMW(){
         }
       });
       realCar.add(model);
+      // A second, slightly expanded copy of the same BMW creates a real surface foam layer.
+      foamCoat = model.clone(true);
+      foamCoat.scale.multiplyScalar(1.006);
+      foamCoat.traverse(object=>{
+        if(object.isMesh){
+          object.material = Array.isArray(object.material)
+            ? object.material.map(()=>foamMaterial)
+            : foamMaterial;
+          object.castShadow=false;
+          object.receiveShadow=false;
+        }
+      });
+      realCar.add(foamCoat);
       car.visible=false;
       console.info('BMW G90 3D model loaded');
     },error=>console.error('BMW model parse error:',error));
@@ -133,7 +148,11 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   ceiling.rotation.y=Math.sin(t*.18)*.045;
   portalGlow.intensity=14+Math.sin(t*.8)*4;
   warmGlow.intensity=9+Math.sin(t*.65+1.5)*3;
-  spray.material.opacity=progress>.16&&progress<.43?.68:progress>.65?.18:0;
+  // Foam builds over the paint, stays for a moment, then clears during the rinse.
+  const foamOn = smooth(.22,.38,progress) * (1-smooth(.53,.69,progress));
+  foamMaterial.opacity = foamOn * .94;
+  // Fine water mist appears during the rinse stage and fades for the final reveal.
+  spray.material.opacity = .52 * smooth(.49,.58,progress) * (1-smooth(.77,.88,progress));
   for(let i=0;i<count;i++){
     arr[i*3+1]-=.012;
     arr[i*3]+=Math.sin(t*.7+i)*.0008;
