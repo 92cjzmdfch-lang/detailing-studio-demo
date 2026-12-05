@@ -209,6 +209,9 @@ diffuseColor.rgb = mix(vec3(0.72,0.80,0.86), vec3(0.98,0.99,1.0), clamp(0.42 + f
 };
 let foamCoat = null;
 let fittedFoamMinZ = 0;
+// Separate wheel meshes are collected from the imported BMW so they can roll with the car.
+const animatedWheels = [];
+let previousCarZ = null;
 const BMW_ARCHIVE_URL = 'https://raw.githubusercontent.com/92cjzmdfch-lang/detailing-studio-demo/main/ssets/assets/bmw_g90_m5.glb.zip';
 const BMW_CACHE_KEY = 'noir-bmw-g90-glb-v1';
 function openModelCache(){
@@ -301,6 +304,15 @@ async function loadRealBMW(){
         }
       });
       realCar.add(foamCoat);
+      // Spin real wheel/tire meshes in both the car and its temporary foam overlay.
+      const collectWheels = root => root.traverse(object=>{
+        if(object.isMesh && /wheel|tire|tyre/i.test(object.name)){
+          animatedWheels.push({object,lastRotation:object.rotation.x});
+        }
+      });
+      collectWheels(model);
+      collectWheels(foamCoat);
+      console.info('BMW animated wheel meshes:',animatedWheels.length);
       car.visible=false;
       console.info('BMW G90 3D model loaded');
     },error=>console.error('BMW model parse error:',error));
@@ -348,6 +360,15 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   car.position.set(0,.015+Math.sin(t*1.4)*.012,carZ);
   realCar.rotation.y=carHeading;
   realCar.position.set(0,car.position.y,carZ);
+  // Roll the BMW's actual wheel meshes according to its travelled distance.
+  if(previousCarZ !== null && animatedWheels.length){
+    const travel = carZ - previousCarZ;
+    for(const wheel of animatedWheels) wheel.object.rotation.x += travel / 0.36;
+  }
+  previousCarZ = carZ;
+  // Subtle body movement makes the suspension feel connected to the floor.
+  const travelPhase = Math.min(1,Math.abs(carZ-(previousCarZ ?? carZ))*2);
+  realCar.rotation.z = Math.sin(t*2.2)*0.002 + travelPhase*0.003;
   // The powered sectional door opens for every crossing and closes when the car clears it.
   const firstPassGate = smooth(0,.06,progress) * (1-smooth(.38,.44,progress));
   const reverseExitGate = smooth(.66,.71,progress) * (1-smooth(.80,.84,progress));
