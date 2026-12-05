@@ -1,4 +1,6 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'https://esm.sh/three@0.160.0';
+import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import JSZip from 'https://esm.sh/jszip@3.10.1';
 const canvas=document.querySelector('#noir3d');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
@@ -60,6 +62,53 @@ const tailMat=new THREE.MeshStandardMaterial({color:0xff2037,emissive:0xff001e,e
 for(const x of [-.72,.72]){const l=new THREE.Mesh(new THREE.BoxGeometry(.46,.07,.07),tailMat);l.position.set(x,.98,2.25);car.add(l);}
 const glow=new THREE.PointLight(0x70a9d8,9,7);glow.position.set(0,.4,0);car.add(glow);
 const reflection=new THREE.Mesh(new THREE.PlaneGeometry(3.8,5.3),new THREE.MeshBasicMaterial({color:0x9bbbd0,transparent:true,opacity:.09,side:THREE.DoubleSide}));reflection.rotation.x=-Math.PI/2;reflection.position.y=.005;scene.add(reflection);
+// Load the user's BMW G90 model directly from the ZIP in the public repository.
+const realCar = new THREE.Group();
+scene.add(realCar);
+const BMW_ARCHIVE_URL = 'https://raw.githubusercontent.com/92cjzmdfch-lang/detailing-studio-demo/main/ssets/assets/bmw_g90_m5.glb.zip';
+async function loadRealBMW(){
+  try{
+    const response = await fetch(BMW_ARCHIVE_URL);
+    if(!response.ok) throw new Error('BMW archive request failed: '+response.status);
+    const archive = await JSZip.loadAsync(await response.arrayBuffer());
+    const entry = Object.values(archive.files).find(file => !file.dir && file.name.toLowerCase().endsWith('.glb'));
+    if(!entry) throw new Error('No .glb model found inside BMW archive');
+    const binary = await entry.async('arraybuffer');
+    const loader = new GLTFLoader();
+    loader.parse(binary,'',gltf=>{
+      const model = gltf.scene;
+      model.updateMatrixWorld(true);
+      const bounds = new THREE.Box3().setFromObject(model);
+      const dimensions = bounds.getSize(new THREE.Vector3());
+      const center = bounds.getCenter(new THREE.Vector3());
+      const horizontalSize = Math.max(dimensions.x,dimensions.z);
+      if(!horizontalSize) throw new Error('BMW model has invalid dimensions');
+      const scale = 4.8 / horizontalSize;
+      model.scale.setScalar(scale);
+      model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+      model.traverse(object=>{
+        if(object.isMesh){
+          object.castShadow=true;
+          object.receiveShadow=true;
+          if(object.material){
+            const materials=Array.isArray(object.material)?object.material:[object.material];
+            materials.forEach(material=>{
+              if('envMapIntensity' in material) material.envMapIntensity=1.35;
+              material.needsUpdate=true;
+            });
+          }
+        }
+      });
+      realCar.add(model);
+      car.visible=false;
+      console.info('BMW G90 3D model loaded');
+    },error=>console.error('BMW model parse error:',error));
+  }catch(error){
+    console.error('BMW model load failed; keeping the procedural fallback.',error);
+  }
+}
+loadRealBMW();
+
 const count=500,arr=new Float32Array(count*3);for(let i=0;i<count;i++){arr[i*3]=(Math.random()-.5)*6;arr[i*3+1]=Math.random()*4;arr[i*3+2]=(Math.random()-.5)*7;}
 const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(arr,3));const spray=new THREE.Points(pg,new THREE.PointsMaterial({color:0xc8e5f5,size:.035,transparent:true,opacity:0,depthWrite:false}));scene.add(spray);
 let progress=0;window.NOIR3D={setProgress(v){progress=THREE.MathUtils.clamp(v,0,1);}};
@@ -77,6 +126,8 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   camera.fov=35-3*Math.sin(progress*Math.PI);camera.updateProjectionMatrix();
   car.rotation.y=.04+Math.sin(progress*6.28)*.035;
   car.position.y=.015+Math.sin(t*1.4)*.012;
+  realCar.rotation.y=car.rotation.y;
+  realCar.position.y=car.position.y;
   paint.roughness=.23-progress*.11;glow.intensity=7+progress*8;
   // Moving light sweep across the ceiling and subtle studio ambience.
   ceiling.rotation.y=Math.sin(t*.18)*.045;
