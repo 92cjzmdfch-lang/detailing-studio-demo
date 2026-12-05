@@ -340,9 +340,9 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
     carZ = THREE.MathUtils.lerp(-7.2,1.1,forwardIntoPDR);
   }
   // Refreshed low side-on camera angle: placed inside the right wall for a clear full-car view.
-  camera.position.set(5.35,1.65,1.15);
-  camera.lookAt(0,.88,-2.25);
-  camera.fov=48;camera.updateProjectionMatrix();
+  camera.position.set(8.2,2.15,1.25);
+  camera.lookAt(0,.88,-2.65);
+  camera.fov=52;camera.updateProjectionMatrix();
   const carHeading = Math.PI * turnForReverse;
   car.rotation.y=carHeading;
   car.position.set(0,.015+Math.sin(t*1.4)*.012,carZ);
