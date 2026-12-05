@@ -1,11 +1,11 @@
 (() => {
 const scenes=[
- {phase:"01 / THE FOAM WASH",kicker:"01 — DEEP CLEAN",title:"A clean start.<br><em>Every surface.</em>",text:"A careful pre-wash lifts away road film before the paintwork is inspected and corrected.",label:"PRE-WASH"},
- {phase:"02 / THE FIRST DETAILER",kicker:"02 — PAINT CORRECTION",title:"Precision in<br><em>every pass.</em>",text:"A digital paint gauge helps map the clear coat and plan a careful correction process.",label:"SINGLE-MASTER POLISH"},
- {phase:"03 / TWO-MASTER FINISH",kicker:"03 — TWO SPECIALISTS",title:"Two sides.<br><em>One standard.</em>",text:"A controlled machine polish refines the surface and restores clarity to the paintwork.",label:"DUAL-MASTER POLISH"},
- {phase:"04 / THE REVEAL",kicker:"04 — FINISH REVEAL",title:"Nothing left<br><em>to hide.</em>",text:"Careful finishing work brings out clean reflections and a consistent, deep gloss.",label:"PAINTWORK REVEAL"},
- {phase:"05 / FINAL INSPECTION",kicker:"05 — LIGHT CHECK",title:"The final<br><em>inspection.</em>",text:"A focused inspection light reveals the finish from every angle, panel by panel.",label:"FINAL LIGHT CHECK"},
- {phase:"06 / THE DEPARTURE",kicker:"06 — NIGHT DRIVE",title:"Ready for<br><em>the road.</em>",text:"The studio opens to the night. The BMW rolls out onto the rain-soaked street.",label:"THE NOIR FINISH"}
+ {phase:"01 / ПЕРВЫЙ ЭТАП",kicker:"01 — БЕРЕЖНАЯ МОЙКА",title:"Чистота<br><em>с самого начала.</em>",text:"Удаляем дорожную плёнку и поверхностные загрязнения, чтобы подготовить кузов к точной диагностике. Никакой спешки — только деликатный подход.",label:"ПРЕДВАРИТЕЛЬНАЯ МОЙКА"},
+ {phase:"02 / ДИАГНОСТИКА ПОКРЫТИЯ",kicker:"02 — ТОЧНОСТЬ И КОНТРОЛЬ",title:"Сначала анализ.<br><em>Затем результат.</em>",text:"Измеряем толщину лакокрасочного покрытия и оцениваем состояние поверхности. Так мы выбираем подходящий способ коррекции для каждого участка.",label:"ДИАГНОСТИКА И ПОДГОТОВКА"},
+ {phase:"03 / КОРРЕКЦИЯ ЛАКА",kicker:"03 — РАБОТА МАСТЕРОВ",title:"Выверенное<br><em>движение.</em>",text:"Аккуратная машинная полировка помогает уменьшить видимость мелких дефектов и вернуть лаку чистоту отражения.",label:"ДЕЛИКАТНАЯ ПОЛИРОВКА"},
+ {phase:"04 / ФИНИШНАЯ ОБРАБОТКА",kicker:"04 — ГЛУБИНА БЛЕСКА",title:"Глубокий блеск.<br><em>Чистое отражение.</em>",text:"Последовательно доводим поверхность, уделяя внимание равномерности блеска и внешнему виду каждой панели.",label:"ФИНИШНАЯ ПОЛИРОВКА"},
+ {phase:"05 / КОНТРОЛЬ КАЧЕСТВА",kicker:"05 — ПРОВЕРКА ПОД СВЕТОМ",title:"Ни одна деталь<br><em>не останется без внимания.</em>",text:"Проверяем результат при направленном освещении, чтобы оценить качество обработки под разными углами.",label:"ФИНАЛЬНАЯ ПРОВЕРКА"},
+ {phase:"06 / РЕЗУЛЬТАТ NOIR",kicker:"06 — АВТОМОБИЛЬ ГОТОВ",title:"Совершенство,<br><em>которое заметно.</em>",text:"Финальный осмотр завершён. Автомобиль готов вернуться на дорогу — чистый, ухоженный и с выразительным блеском.",label:"РЕЗУЛЬТАТ NOIR"}
 ];
 
 const $=s=>document.querySelector(s);
