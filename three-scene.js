@@ -198,7 +198,7 @@ pdrSpotB.position.set(-3.5,5,-4);pdrSpotB.target.position.set(0,0,0);scene.add(p
      console.warn('Rigged worker asset could not be loaded; keeping local stand-in.',error);
    }
  }
- loadNoirWorkers();
+ // Legacy detailing workers disabled with the old garage scene.
  // Foam and rinse water collect as a soft irregular halo around the tyres,
  // matching the reference's opening wash shot.
  const washFoam=new THREE.Group();scene.add(washFoam);
@@ -455,6 +455,9 @@ function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h){rend
 new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resize);resize();
 const clock=new THREE.Clock();
 function smooth(a,b,x){const q=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return q*q*(3-2*q);}
+// Retire the previous garage, floor, ceiling, foam, spray, technicians and all related scene props.
+scene.clear();
+
 function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   // Never allow the legacy green procedural vehicle to reappear during loading or scrolling.
   car.visible=false;
