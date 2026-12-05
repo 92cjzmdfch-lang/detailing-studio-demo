@@ -11,6 +11,39 @@ const rim=new THREE.SpotLight(0xb8d9ff,120,25,Math.PI/5,.6);rim.position.set(4,7
 const warm=new THREE.SpotLight(0xffbd83,65,18,Math.PI/4,.7);warm.position.set(-7,4,-1);scene.add(warm);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshPhysicalMaterial({color:0x101820,metalness:.7,roughness:.18,clearcoat:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.03;floor.receiveShadow=true;scene.add(floor);
 const grid=new THREE.GridHelper(40,50,0x526779,0x25333d);grid.position.y=-.02;grid.material.transparent=true;grid.material.opacity=.15;scene.add(grid);
+
+// Expanded architectural detailing studio: ceiling, side portals and luminous panels.
+const studio=new THREE.Group();scene.add(studio);
+const darkMetal=new THREE.MeshStandardMaterial({color:0x111a22,metalness:.78,roughness:.34});
+const ledMat=new THREE.MeshStandardMaterial({color:0xd8edff,emissive:0x9bcfff,emissiveIntensity:3.2,roughness:.22});
+const warmLed=new THREE.MeshStandardMaterial({color:0xffd4a6,emissive:0xffa85c,emissiveIntensity:2.2});
+function bar(w,h,d,mat,x,y,z,parent=studio){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;}
+// Tall side frames create a larger architectural space around the vehicle.
+for(const z of [-5.8,-3.8,3.8,5.8]){
+  for(const x of [-5.1,5.1]) bar(.16,5.4,.18,darkMetal,x,2.65,z);
+  bar(10.3,.16,.18,darkMetal,0,5.25,z);
+}
+for(const x of [-5.1,5.1]) for(const z of [-4.8,-2.4,0,2.4,4.8]){
+  bar(.045,4.7,.055,ledMat,x,2.6,z);
+}
+// Suspended ceiling light ribbons and cross panels.
+const ceiling=new THREE.Group();scene.add(ceiling);
+for(let i=0;i<7;i++){
+  const x=-4.5+i*1.5;
+  bar(.055,.035,10.5,ledMat,x,5.18,0,ceiling);
+}
+for(let i=0;i<5;i++){
+  const z=-4+i*2;
+  bar(9,.035,.055,i===2?warmLed:ledMat,0,5.16,z,ceiling);
+}
+// Recessed floor guides and wet-look light strips.
+for(let x=-4;x<=4;x+=2){
+  const strip=new THREE.Mesh(new THREE.BoxGeometry(.018,.012,12),new THREE.MeshBasicMaterial({color:0x5d91b5,transparent:true,opacity:.28}));
+  strip.position.set(x,.012,0);studio.add(strip);
+}
+const portalGlow=new THREE.PointLight(0x6ba8d6,18,18);portalGlow.position.set(0,4.5,-5);studio.add(portalGlow);
+const warmGlow=new THREE.PointLight(0xffb879,12,15);warmGlow.position.set(-5,2.6,1);studio.add(warmGlow);
+
 const car=new THREE.Group();scene.add(car);
 const paint=new THREE.MeshPhysicalMaterial({color:0x151d27,metalness:.9,roughness:.2,clearcoat:1,clearcoatRoughness:.08});
 const glass=new THREE.MeshPhysicalMaterial({color:0x07131e,metalness:.4,roughness:.08,transparent:true,opacity:.96});
@@ -32,9 +65,31 @@ const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferA
 let progress=0;window.NOIR3D={setProgress(v){progress=THREE.MathUtils.clamp(v,0,1);}};
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}}
 new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resize);resize();
-const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();const a=-.7+progress*4.25,r=9.3;
-camera.position.set(Math.sin(a)*r,2.6+Math.sin(progress*Math.PI)*.8,Math.cos(a)*r);camera.lookAt(0,.85,0);
-car.rotation.y=.05+Math.sin(progress*6.28)*.025;car.position.y=.015+Math.sin(t*1.4)*.012;paint.roughness=.23-progress*.11;glow.intensity=7+progress*8;
-spray.material.opacity=progress>.16&&progress<.43?.68:progress>.65?.18:0;
-for(let i=0;i<count;i++){arr[i*3+1]-=.012;if(arr[i*3+1]<0){arr[i*3+1]=3.8;arr[i*3]=(Math.random()-.5)*6;}}pg.attributes.position.needsUpdate=true;
-reflection.material.opacity=.07+Math.sin(t*1.8)*.02;renderer.render(scene,camera);}loop();
+const clock=new THREE.Clock();
+function smooth(a,b,x){const q=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return q*q*(3-2*q);}
+function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
+  // A wider camera path: establishing shot, close side pass, rear orbit and final hero angle.
+  const a=-1.12+progress*5.05;
+  const r=progress<.25?11.8:progress<.72?10.4:12.2;
+  const lift=2.9+Math.sin(progress*Math.PI)*1.25+smooth(.48,.78,progress)*.45;
+  camera.position.set(Math.sin(a)*r,lift,Math.cos(a)*r);
+  camera.lookAt(0,.78+Math.sin(progress* Math.PI*2)*.12,0);
+  camera.fov=35-3*Math.sin(progress*Math.PI);camera.updateProjectionMatrix();
+  car.rotation.y=.04+Math.sin(progress*6.28)*.035;
+  car.position.y=.015+Math.sin(t*1.4)*.012;
+  paint.roughness=.23-progress*.11;glow.intensity=7+progress*8;
+  // Moving light sweep across the ceiling and subtle studio ambience.
+  ceiling.rotation.y=Math.sin(t*.18)*.045;
+  portalGlow.intensity=14+Math.sin(t*.8)*4;
+  warmGlow.intensity=9+Math.sin(t*.65+1.5)*3;
+  spray.material.opacity=progress>.16&&progress<.43?.68:progress>.65?.18:0;
+  for(let i=0;i<count;i++){
+    arr[i*3+1]-=.012;
+    arr[i*3]+=Math.sin(t*.7+i)*.0008;
+    if(arr[i*3+1]<0){arr[i*3+1]=3.8;arr[i*3]=(Math.random()-.5)*7;}
+  }
+  pg.attributes.position.needsUpdate=true;
+  reflection.material.opacity=.07+Math.sin(t*1.8)*.02;
+  renderer.render(scene,camera);
+}
+loop();
