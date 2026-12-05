@@ -75,8 +75,8 @@ foamMaterial.onBeforeCompile = shader => {
   shader.uniforms.uFoamTime = {value:0};
   foamMaterial.userData.foamShader = shader;
   shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\\nvarying vec3 vFoamPosition;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\\nvFoamPosition = position;');
+    .replace('#include <common>', '#include <common>\nvarying vec3 vFoamPosition;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFoamPosition = position;');
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>
 varying vec3 vFoamPosition;
