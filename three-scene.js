@@ -189,7 +189,7 @@ pdrSpotB.position.set(-3.5,5,-4);pdrSpotB.target.position.set(0,0,0);scene.add(p
        worker.rotation.y=i===0?Math.PI/2:-Math.PI/2;
        worker.visible=false;
        const bones=[];
-       model.traverse(o=>{if(o.isBone)bones.push(o);});
+       model.traverse(o=>{if(o.isBone)bones.push({bone:o,base:o.rotation.clone()});});
        noirWorkers.push({root:worker,model,bones,phase:i*Math.PI});
      }
      technician.visible=false;
@@ -452,8 +452,9 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
     worker.root.position.y=Math.abs(wave)*.012;
     // Small independent upper-body/arm adjustments simulate two people leaning
     // and making overlapping, controlled passes across the bonnet.
-    worker.bones.forEach(bone=>{
+    worker.bones.forEach(({bone,base})=>{
       const name=(bone.name||'').toLowerCase();
+      bone.rotation.copy(base);
       if(/upperarm|shoulder|arm.?l|arm.?r|leftarm|rightarm/.test(name)){
         bone.rotation.x += .035 + wave*.035;
         bone.rotation.z += (index===0?-.045:.045) + wave*.025;
