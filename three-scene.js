@@ -315,16 +315,25 @@ new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resi
 const clock=new THREE.Clock();
 function smooth(a,b,x){const q=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return q*q*(3-2*q);}
 function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
-  // Fixed camera, real forward/reverse travel through the garage opening.
-  // The BMW starts inside, drives out toward the camera, pauses, then reverses back in.
-  const driveOut = smooth(0,.30,progress);
-  const reverseIn = smooth(.68,.96,progress);
-  const carZ = progress < .68
-    ? THREE.MathUtils.lerp(1.4,-7.2,driveOut)
-    : THREE.MathUtils.lerp(-7.2,1.4,reverseIn);
-  camera.position.set(7.8,4.6,-15.5);
-  camera.lookAt(0,1.0,-1.6);
-  camera.fov=36;camera.updateProjectionMatrix();
+  // Camera stays inside the detailing bay, looking toward the open entrance.
+  // The BMW exits through the portal, reverses back inside for the foam wash,
+  // then rolls deeper into the bay for the final inspection.
+  const driveOut = smooth(0,.24,progress);
+  const reverseToWash = smooth(.24,.38,progress);
+  const rollToInspection = smooth(.68,.84,progress);
+  let carZ;
+  if(progress < .24){
+    carZ = THREE.MathUtils.lerp(1.4,-7.2,driveOut);
+  }else if(progress < .38){
+    carZ = THREE.MathUtils.lerp(-7.2,-1.9,reverseToWash);
+  }else if(progress < .68){
+    carZ = -1.9;
+  }else{
+    carZ = THREE.MathUtils.lerp(-1.9,1.1,rollToInspection);
+  }
+  camera.position.set(0,4.35,6.55);
+  camera.lookAt(0,1.05,-2.15);
+  camera.fov=43;camera.updateProjectionMatrix();
   car.rotation.y=.04;
   car.position.set(0,.015+Math.sin(t*1.4)*.012,carZ);
   realCar.rotation.y=car.rotation.y;
