@@ -11,7 +11,7 @@ scene.add(new THREE.HemisphereLight(0xc8e4ff,0x11151a,2));
 const key=new THREE.DirectionalLight(0xe7f3ff,3.4);key.position.set(-4,8,5);key.castShadow=true;scene.add(key);
 const rim=new THREE.SpotLight(0xb8d9ff,120,25,Math.PI/5,.6);rim.position.set(4,7,-5);scene.add(rim);
 const warm=new THREE.SpotLight(0xffbd83,65,18,Math.PI/4,.7);warm.position.set(-7,4,-1);scene.add(warm);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshPhysicalMaterial({color:0x101820,metalness:.7,roughness:.18,clearcoat:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.03;floor.receiveShadow=true;scene.add(floor);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshPhysicalMaterial({color:0x080d13,metalness:.82,roughness:.075,clearcoat:1,clearcoatRoughness:.035}));floor.rotation.x=-Math.PI/2;floor.position.y=-.03;floor.receiveShadow=true;scene.add(floor);
 const grid=new THREE.GridHelper(40,50,0x526779,0x25333d);grid.position.y=-.02;grid.material.transparent=true;grid.material.opacity=.15;scene.add(grid);
 
 // Expanded architectural detailing studio: ceiling, side portals and luminous panels.
@@ -30,13 +30,13 @@ for(const x of [-5.1,5.1]) for(const z of [-4.8,-2.4,0,2.4,4.8]){
 }
 // Suspended ceiling light ribbons and cross panels.
 const ceiling=new THREE.Group();scene.add(ceiling);
-for(let i=0;i<7;i++){
-  const x=-4.5+i*1.5;
-  bar(.055,.035,10.5,ledMat,x,5.18,0,ceiling);
+for(let i=0;i<13;i++){
+  const x=-4.8+i*.8;
+  bar(.065,.045,10.5,ledMat,x,5.18,0,ceiling);
 }
-for(let i=0;i<5;i++){
-  const z=-4+i*2;
-  bar(9,.035,.055,i===2?warmLed:ledMat,0,5.16,z,ceiling);
+for(let i=0;i<11;i++){
+  const z=-5+i;
+  bar(9.8,.045,.065,i===5?warmLed:ledMat,0,5.16,z,ceiling);
 }
 // Recessed floor guides and wet-look light strips.
 for(let x=-4;x<=4;x+=2){
@@ -48,10 +48,10 @@ const warmGlow=new THREE.PointLight(0xffb879,12,15);warmGlow.position.set(-5,2.6
 
 // Fully enclosed premium detailing garage with a clear vehicle exit opening.
 const garage = new THREE.Group(); scene.add(garage);
-const garageWallMat = new THREE.MeshStandardMaterial({color:0x101922,metalness:.48,roughness:.62});
-const garagePanelMat = new THREE.MeshStandardMaterial({color:0x1a2732,metalness:.62,roughness:.4});
+const garageWallMat = new THREE.MeshStandardMaterial({color:0x080d14,metalness:.58,roughness:.48});
+const garagePanelMat = new THREE.MeshStandardMaterial({color:0x111a23,metalness:.72,roughness:.32});
 const garageTrimMat = new THREE.MeshStandardMaterial({color:0x263846,metalness:.78,roughness:.3});
-const garageLedMat = new THREE.MeshStandardMaterial({color:0xd9efff,emissive:0x8fcfff,emissiveIntensity:2.8});
+const garageLedMat = new THREE.MeshStandardMaterial({color:0xeaf6ff,emissive:0xb8ddff,emissiveIntensity:3.8});
 const garageWarmMat = new THREE.MeshStandardMaterial({color:0xffd6ad,emissive:0xffb36d,emissiveIntensity:1.7});
 // Solid side walls, rear wall and ceiling make this read as a real indoor bay.
 bar(.32,5.7,14.2,garageWallMat,-6.15,2.85,1.4,garage);
