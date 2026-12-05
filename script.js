@@ -8,6 +8,7 @@ const scenes=[
  {phase:"06 / THE DEPARTURE",kicker:"06 — NIGHT DRIVE",title:"Ready for<br><em>the road.</em>",text:"The studio opens to the night. The BMW rolls out onto the rain-soaked street.",label:"THE NOIR FINISH"}
 ];
 
+const $=s=>document.querySelector(s);
 const processVideo=$("#process-video");
 const processClips=[
  {scene:0,src:"https://www.pexels.com/download/video/6872065/"},
@@ -48,7 +49,6 @@ if(processVideo){
  processVideo.addEventListener("error",()=>processVideo.classList.remove("is-active"));
 }
 
-const $=s=>document.querySelector(s);
 const refs={number:$("#step-number"),kicker:$("#step-kicker"),title:$("#step-title"),text:$("#step-text"),label:$("#step-label"),phase:$("#scene-phase"),fill:$("#progress-fill")};
 if(!window.gsap||!window.ScrollTrigger)return;
 gsap.registerPlugin(ScrollTrigger);
@@ -56,10 +56,10 @@ let current=-1,queued=-1;
 function render(p){
  latestProgress=Math.max(0,Math.min(.999999,p));
  const progress=Math.max(0,Math.min(.999999,p));
+ const index=Math.min(scenes.length-1,Math.floor(progress*scenes.length));
  window.NOIR3D?.setProgress(progress);
  syncProcessVideo(progress,index);
  refs.fill.style.width=(progress*100)+"%";
- const index=Math.min(scenes.length-1,Math.floor(progress*scenes.length));
  if(index===current||index===queued)return;
  queued=index;
  gsap.to([refs.number,refs.kicker,refs.title,refs.text,refs.label,refs.phase],{autoAlpha:0,y:8,duration:.14,onComplete(){
