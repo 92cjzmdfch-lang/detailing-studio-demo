@@ -339,9 +339,10 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   }else{
     carZ = THREE.MathUtils.lerp(-7.2,1.1,forwardIntoPDR);
   }
-  camera.position.set(0,4.35,6.55);
-  camera.lookAt(0,1.05,-2.15);
-  camera.fov=43;camera.updateProjectionMatrix();
+  // Low side-on camera placed just inside the right wall for a strong view of the BMW.
+  camera.position.set(5.35,1.65,1.15);
+  camera.lookAt(0,.88,-2.25);
+  camera.fov=48;camera.updateProjectionMatrix();
   const carHeading = Math.PI * turnForReverse;
   car.rotation.y=carHeading;
   car.position.set(0,.015+Math.sin(t*1.4)*.012,carZ);
