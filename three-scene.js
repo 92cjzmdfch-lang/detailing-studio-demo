@@ -46,6 +46,39 @@ for(let x=-4;x<=4;x+=2){
 const portalGlow=new THREE.PointLight(0x6ba8d6,18,18);portalGlow.position.set(0,4.5,-5);studio.add(portalGlow);
 const warmGlow=new THREE.PointLight(0xffb879,12,15);warmGlow.position.set(-5,2.6,1);studio.add(warmGlow);
 
+// Three connected work bays: reception, wash and PDR inspection.
+const bayGuides = new THREE.Group(); scene.add(bayGuides);
+const bayFrameMat = new THREE.MeshStandardMaterial({color:0x17232d,metalness:.72,roughness:.3});
+const bayGlowMat = new THREE.MeshStandardMaterial({color:0xd9efff,emissive:0x8fcfff,emissiveIntensity:1.8});
+for (const bx of [-6,0,6]) {
+  for (const bz of [-4.2,4.2]) {
+    bar(.13,4.8,.16,bayFrameMat,bx-4.5,2.4,bz,bayGuides);
+    bar(.13,4.8,.16,bayFrameMat,bx+4.5,2.4,bz,bayGuides);
+  }
+  bar(9.1,.14,.16,bayFrameMat,bx,4.8,-4.2,bayGuides);
+  bar(9.1,.14,.16,bayFrameMat,bx,4.8,4.2,bayGuides);
+  for (const lx of [-3,0,3]) {
+    const strip=bar(.045,.035,7.8,bayGlowMat,bx+lx,4.72,0,bayGuides);
+    strip.material=bayGlowMat;
+  }
+}
+const pdrRig = new THREE.Group(); scene.add(pdrRig); pdrRig.position.x=6;
+const pdrMat = new THREE.MeshStandardMaterial({color:0xf0f7ff,emissive:0xa8d9ff,emissiveIntensity:0,roughness:.25});
+for (const x of [-3.05,3.05]) {
+  const upright=bar(.09,3.7,.10,pdrMat,x,1.9,0,pdrRig);
+  const upper=bar(.09,3.7,.10,pdrMat,x,1.9,0,pdrRig);
+  upper.rotation.y=Math.PI/2;
+  upper.position.set(0,1.9,x<0?-3.25:3.25);
+}
+for (const z of [-3.25,3.25]) {
+  bar(6.2,.08,.08,pdrMat,0,3.75,z,pdrRig);
+}
+const pdrSpotA = new THREE.SpotLight(0xd8edff,0,18,Math.PI/5,.55);
+pdrSpotA.position.set(3.5,5,9);pdrSpotA.target.position.set(6,0,0);scene.add(pdrSpotA,pdrSpotA.target);
+const pdrSpotB = new THREE.SpotLight(0xffe2bd,0,18,Math.PI/5,.55);
+pdrSpotB.position.set(8.5,5,-8);pdrSpotB.target.position.set(6,0,0);scene.add(pdrSpotB,pdrSpotB.target);
+
+
 const car=new THREE.Group();scene.add(car);
 const paint=new THREE.MeshPhysicalMaterial({color:0x151d27,metalness:.9,roughness:.2,clearcoat:1,clearcoatRoughness:.08});
 const glass=new THREE.MeshPhysicalMaterial({color:0x07131e,metalness:.4,roughness:.08,transparent:true,opacity:.96});
@@ -231,16 +264,24 @@ const clock=new THREE.Clock();
 function smooth(a,b,x){const q=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return q*q*(3-2*q);}
 function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   // A wider camera path: establishing shot, close side pass, rear orbit and final hero angle.
-  const a=-1.12+progress*5.05;
-  const r=progress<.25?11.8:progress<.72?10.4:12.2;
-  const lift=2.9+Math.sin(progress*Math.PI)*1.25+smooth(.48,.78,progress)*.45;
-  camera.position.set(Math.sin(a)*r,lift,Math.cos(a)*r);
-  camera.lookAt(0,.78+Math.sin(progress* Math.PI*2)*.12,0);
+  // The BMW physically travels through three adjacent work bays.
+  const driveIn = smooth(0,.20,progress);
+  const moveToWash = smooth(.34,.48,progress);
+  const moveToPDR = smooth(.69,.84,progress);
+  const carX = progress < .30 ? THREE.MathUtils.lerp(-11,-6,driveIn)
+    : progress < .68 ? THREE.MathUtils.lerp(-6,0,moveToWash)
+    : THREE.MathUtils.lerp(0,6,moveToPDR);
+  const orbitStart = Math.max(0,(progress-.72)/.28);
+  const a = -1.05 + progress*2.1 + orbitStart*Math.PI*1.7;
+  const r = progress < .72 ? 12.4 : 10.7;
+  const lift = progress < .72 ? 3.2 : 2.8 + Math.sin(orbitStart*Math.PI)*.55;
+  camera.position.set(carX+Math.sin(a)*r,lift,Math.cos(a)*r);
+  camera.lookAt(carX,.82,0);
   camera.fov=35-3*Math.sin(progress*Math.PI);camera.updateProjectionMatrix();
   car.rotation.y=.04+Math.sin(progress*6.28)*.035;
-  car.position.y=.015+Math.sin(t*1.4)*.012;
+  car.position.set(carX,.015+Math.sin(t*1.4)*.012,0);
   realCar.rotation.y=car.rotation.y;
-  realCar.position.y=car.position.y;
+  realCar.position.set(carX,car.position.y,0);
   paint.roughness=.23-progress*.11;glow.intensity=7+progress*8;
   // Moving light sweep across the ceiling and subtle studio ambience.
   ceiling.rotation.y=Math.sin(t*.18)*.045;
@@ -248,16 +289,21 @@ function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   warmGlow.intensity=9+Math.sin(t*.65+1.5)*3;
   // Foam is applied progressively from the front bumper toward the rear bumper.
   // It remains on the body briefly, then fades away during the rinse stage.
-  const foamCoverage = smooth(.20,.40,progress);
-  const foamVisibility = smooth(.19,.21,progress) * (1-smooth(.40,.57,progress));
+  const foamCoverage = smooth(.36,.57,progress);
+  const foamVisibility = smooth(.35,.37,progress) * (1-smooth(.57,.67,progress));
   const foamShader = foamMaterial.userData.foamShader;
   if(foamShader){
     foamShader.uniforms.uFoamCoverage.value = foamCoverage;
     foamShader.uniforms.uFoamVisibility.value = foamVisibility;
     foamShader.uniforms.uFoamTime.value = t;
   }
-  // Fine water mist appears during the rinse stage and fades for the final reveal.
-  spray.material.opacity = .52 * smooth(.49,.58,progress) * (1-smooth(.77,.88,progress));
+  // Water mist is limited to the wash bay; PDR inspection lighting comes on in bay three.
+  spray.material.opacity = .52 * smooth(.57,.62,progress) * (1-smooth(.68,.73,progress));
+  const pdrOn = smooth(.73,.84,progress);
+  pdrRig.visible = pdrOn > .01;
+  pdrMat.emissiveIntensity = 3.8*pdrOn;
+  pdrSpotA.intensity = 85*pdrOn;
+  pdrSpotB.intensity = 65*pdrOn;
   for(let i=0;i<count;i++){
     arr[i*3+1]-=.012;
     arr[i*3]+=Math.sin(t*.7+i)*.0008;
