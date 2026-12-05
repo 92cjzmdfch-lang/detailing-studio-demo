@@ -105,6 +105,35 @@ const pdrSpotA = new THREE.SpotLight(0xd8edff,0,18,Math.PI/5,.55);
 pdrSpotA.position.set(3.5,5,5);pdrSpotA.target.position.set(0,0,0);scene.add(pdrSpotA,pdrSpotA.target);
 const pdrSpotB = new THREE.SpotLight(0xffe2bd,0,18,Math.PI/5,.55);
 pdrSpotB.position.set(-3.5,5,-4);pdrSpotB.target.position.set(0,0,0);scene.add(pdrSpotB,pdrSpotB.target);
+ // Cinematic polishing technician: articulated silhouette, moving arms and orbital polisher.
+ const technician = new THREE.Group(); scene.add(technician); technician.position.set(-2.15,0,-1.75); technician.visible=false;
+ const suitMat=new THREE.MeshStandardMaterial({color:0x111820,roughness:.82});
+ const gloveMat=new THREE.MeshStandardMaterial({color:0x202a33,roughness:.7});
+ const skinMat=new THREE.MeshStandardMaterial({color:0x8d7868,roughness:.8});
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.25,.62,5,10),suitMat);torso.position.set(0,1.18,0);torso.rotation.z=-.22;technician.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.17,18,14),skinMat);head.position.set(.12,1.72,-.02);technician.add(head);
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(.18,18,10,0,Math.PI*2,0,Math.PI/2),suitMat);cap.position.set(.12,1.79,-.02);technician.add(cap);
+ const legGeo=new THREE.CylinderGeometry(.095,.12,.78,10);
+ for(const x of [-.14,.14]){const leg=new THREE.Mesh(legGeo,suitMat);leg.position.set(x,.42,.02);leg.rotation.z=x*.35;technician.add(leg);}
+ function limb(a,b,r,mat,parent){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(B,A);const m=new THREE.Mesh(new THREE.CylinderGeometry(r*.78,r,d.length(),10),mat);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(m);return m;}
+ const upperArmA=limb([-.12,1.43,0],[-.48,1.2,-.32],.09,suitMat,technician);
+ const foreArmA=limb([-.48,1.2,-.32],[-.82,1.12,-.72],.07,suitMat,technician);
+ const upperArmB=limb([.18,1.42,0],[-.12,1.18,-.35],.09,suitMat,technician);
+ const foreArmB=limb([-.12,1.18,-.35],[-.58,1.12,-.75],.07,suitMat,technician);
+ const hand=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),gloveMat);hand.position.set(-.6,1.1,-.76);technician.add(hand);
+ const polisher=new THREE.Group();polisher.position.set(-.65,1.04,-.82);technician.add(polisher);
+ const polisherBody=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.24,18),new THREE.MeshStandardMaterial({color:0x333e49,metalness:.65,roughness:.35}));polisherBody.rotation.x=Math.PI/2;polisher.add(polisherBody);
+ const pad=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.055,24),new THREE.MeshStandardMaterial({color:0x202a32,roughness:.9}));pad.rotation.x=Math.PI/2;pad.position.z=-.15;polisher.add(pad);
+ // Night-time reveal beyond the open studio entrance.
+ const exterior=new THREE.Group();scene.add(exterior);
+ const streetMat=new THREE.MeshStandardMaterial({color:0x070b10,metalness:.5,roughness:.16});
+ for(const x of [-10,-6,6,10]){
+   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,5.2,10),darkMetal);pole.position.set(x,2.6,-12);exterior.add(pole);
+   const arm=new THREE.Mesh(new THREE.BoxGeometry(1.2,.06,.06),darkMetal);arm.position.set(x+(x<0?.5:-.5),5.05,-12);exterior.add(arm);
+   const lamp=new THREE.PointLight(0xffc98c,0,18);lamp.position.set(x+(x<0?.9:-.9),4.85,-12);exterior.add(lamp);
+   const bulb=new THREE.Mesh(new THREE.SphereGeometry(.12,12,8),new THREE.MeshBasicMaterial({color:0xffd5a0}));bulb.position.copy(lamp.position);exterior.add(bulb);
+ }
+
 
 const car=new THREE.Group();scene.add(car);
 const paint=new THREE.MeshPhysicalMaterial({color:0x151d27,metalness:.9,roughness:.2,clearcoat:1,clearcoatRoughness:.08});
@@ -306,49 +335,43 @@ function smooth(a,b,x){const q=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return q*q
 function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   // Fixed interior camera. After washing the BMW turns around, reverses out,
   // pauses outside, then drives forward back through the portal into the PDR bay.
-  const driveOut = smooth(0,.24,progress);
-  const reverseToWash = smooth(.24,.38,progress);
-  const turnForReverse = smooth(.68,.75,progress);
-  const reverseOutAfterWash = smooth(.75,.83,progress);
-  const forwardIntoPDR = smooth(.87,.98,progress);
-  let carZ;
-  if(progress < .24){
-    carZ = THREE.MathUtils.lerp(1.4,-7.2,driveOut);
-  }else if(progress < .38){
-    carZ = THREE.MathUtils.lerp(-7.2,-1.9,reverseToWash);
-  }else if(progress < .75){
-    carZ = -1.9;
-  }else if(progress < .83){
-    carZ = THREE.MathUtils.lerp(-1.9,-7.2,reverseOutAfterWash);
-  }else if(progress < .87){
-    carZ = -7.2;
-  }else{
-    carZ = THREE.MathUtils.lerp(-7.2,1.1,forwardIntoPDR);
-  }
-  // Refreshed low side-on camera angle: placed inside the right wall for a clear full-car view.
-  camera.position.set(0.8,2.15,1.25);
-  camera.lookAt(0,.88,-2.65);
-  camera.fov=52;camera.updateProjectionMatrix();
-  const carHeading = Math.PI * turnForReverse;
+  // Seven scroll chapters: arrival, inspection, foam, rinse, polishing, inspection, night reveal.
+  const arrival = smooth(0,.13,progress);
+  const exit = smooth(.88,1,progress);
+  let carZ = THREE.MathUtils.lerp(3.4,-1.9,arrival);
+  if(progress>.88) carZ=THREE.MathUtils.lerp(-1.9,-10.5,exit);
+  const polishOn = smooth(.56,.63,progress) * (1-smooth(.78,.84,progress));
+  technician.visible=polishOn>.01;
+  technician.position.x=-2.15 + Math.sin(t*1.1)*.025;
+  technician.rotation.y=.08+Math.sin(t*1.4)*.04;
+  upperArmA.rotation.z=Math.sin(t*3.2)*.035;
+  foreArmA.rotation.z=Math.sin(t*3.2+.5)*.045;
+  upperArmB.rotation.z=Math.sin(t*3.2+.3)*.03;
+  foreArmB.rotation.z=Math.sin(t*3.2+.8)*.04;
+  polisher.rotation.z=Math.sin(t*7.5)*.035;
+  pad.rotation.z=t*8;
+  // The camera makes a slow three-quarter orbit, then follows the final night exit.
+  const orbit = smooth(.12,.82,progress);
+  const camAngle = -.48 + orbit*.42;
+  const followZ = progress>.88 ? THREE.MathUtils.lerp(-2.1,-8.4,exit) : -1.9;
+  camera.position.set(Math.sin(camAngle)*8.8,2.85,followZ+Math.cos(camAngle)*8.8);
+  camera.lookAt(0,.9,progress>.88?carZ: -1.9);
+  camera.fov=42;camera.updateProjectionMatrix();
+  const carHeading = progress>.88 ? 0 : 0;
   car.rotation.y=carHeading;
-  car.position.set(0,.015+Math.sin(t*1.4)*.012,carZ);
+  car.position.set(0,.015+Math.sin(t*1.4)*.009,carZ);
   realCar.rotation.y=carHeading;
   realCar.position.set(0,car.position.y,carZ);
-  // Roll the BMW's actual wheel meshes according to its travelled distance.
   const travel = previousCarZ === null ? 0 : carZ - previousCarZ;
   if(animatedWheels.length){
     for(const wheel of animatedWheels) wheel.object.rotation.x += travel / 0.36;
   }
   previousCarZ = carZ;
-  // Subtle body movement makes the suspension feel connected to the floor.
   const travelPhase = Math.min(1,Math.abs(travel)*2);
-  realCar.rotation.z = Math.sin(t*2.2)*0.002 + travelPhase*0.003;
-  // The powered sectional door opens for every crossing and closes when the car clears it.
-  const firstPassGate = smooth(0,.06,progress) * (1-smooth(.38,.44,progress));
-  const reverseExitGate = smooth(.66,.71,progress) * (1-smooth(.80,.84,progress));
-  const forwardEntryGate = smooth(.84,.89,progress) * (1-smooth(.96,1.0,progress));
-  const gateOpen = Math.max(firstPassGate,reverseExitGate,forwardEntryGate);
-  shutter.position.y=.18+4.85*gateOpen;
+  realCar.rotation.z = Math.sin(t*2.2)*.0015 + travelPhase*.002;
+  // Entrance and exterior lights rise for the final reveal.
+  exterior.visible=progress>.86;
+  exterior.traverse(o=>{if(o.isPointLight)o.intensity=85*exit;});
   const foamShaderForOffset = foamMaterial.userData.foamShader;
   if(foamShaderForOffset){
     foamShaderForOffset.uniforms.uFoamMinZ.value = fittedFoamMinZ + carZ;
