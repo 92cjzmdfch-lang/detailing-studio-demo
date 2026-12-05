@@ -11,7 +11,7 @@ scene.add(new THREE.HemisphereLight(0xc8e4ff,0x11151a,2));
 const key=new THREE.DirectionalLight(0xe7f3ff,3.4);key.position.set(-4,8,5);key.castShadow=true;scene.add(key);
 const rim=new THREE.SpotLight(0xb8d9ff,120,25,Math.PI/5,.6);rim.position.set(4,7,-5);scene.add(rim);
 const warm=new THREE.SpotLight(0xffbd83,65,18,Math.PI/4,.7);warm.position.set(-7,4,-1);scene.add(warm);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshPhysicalMaterial({color:0x080d13,metalness:.82,roughness:.075,clearcoat:1,clearcoatRoughness:.035}));floor.rotation.x=-Math.PI/2;floor.position.y=-.03;floor.receiveShadow=true;scene.add(floor);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshPhysicalMaterial({color:0x070b10,metalness:.88,roughness:.055,clearcoat:1,clearcoatRoughness:.025}));floor.rotation.x=-Math.PI/2;floor.position.y=-.03;floor.receiveShadow=true;scene.add(floor);
 const grid=new THREE.GridHelper(40,50,0x526779,0x25333d);grid.position.y=-.02;grid.material.transparent=true;grid.material.opacity=.15;scene.add(grid);
 
 // Expanded architectural detailing studio: ceiling, side portals and luminous panels.
