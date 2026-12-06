@@ -89,7 +89,8 @@
     clearFadeTimer(video);
     video.classList.add("is-active");
 
-    const previous = activeVideoIndex >= 0 ? videos[activeVideoIndex] : null;
+    const previousIndex = activeVideoIndex;
+    const previous = previousIndex >= 0 ? videos[previousIndex] : null;
     activeVideoIndex = index;
     activeClipScene = sceneIndex;
     pendingClipScene = -1;
@@ -104,7 +105,10 @@
     if (previous && previous !== video) {
       clearFadeTimer(previous);
       previous._noirFadeTimer = window.setTimeout(() => {
-        if (activeVideoIndex === index) return;
+        if (activeVideoIndex === previousIndex) {
+          previous._noirFadeTimer = 0;
+          return;
+        }
         previous.classList.remove("is-active");
         previous.pause();
         previous._noirFadeTimer = 0;
