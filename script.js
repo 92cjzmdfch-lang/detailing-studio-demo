@@ -233,7 +233,9 @@
   let selectedService = "Детейлинг";
   function getSelectedSubservices() {
     const activeGroup = serviceGroups.find(group => group.dataset.group === selectedService);
-    return activeGroup ? Array.from(activeGroup.querySelectorAll('input[type="checkbox"]:checked')).map(input => input.value) : [];
+    if (!activeGroup) return [];
+    const checked = Array.from(activeGroup.querySelectorAll('input[type="checkbox"]:checked, input[type="radio"]:checked'));
+    return checked.map(input => input.value);
   }
   function updateBookingSummary() {
     if (bookingServiceLabel) bookingServiceLabel.textContent = selectedService;
@@ -290,7 +292,7 @@
       if (selectedServiceLabel) selectedServiceLabel.textContent = selectedService;
       updateBookingSummary();
     });
-    suboptions?.querySelectorAll('input[type="checkbox"]').forEach(input => input.addEventListener("change", updateBookingSummary));
+    suboptions?.querySelectorAll('input[type="checkbox"], input[type="radio"]').forEach(input => input.addEventListener("change", updateBookingSummary));
   });
   servicesBook?.addEventListener("click", () => {
     if (servicesListView) servicesListView.hidden = true;
