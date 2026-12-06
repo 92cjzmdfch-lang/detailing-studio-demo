@@ -36,5 +36,55 @@
  <section class="studio-strip" id="studio"><span>СТАНДАРТ NOIR</span><p>Точность в каждом движении. Забота в каждой детали. От первого осмотра до финального блеска.</p><span>01 — 06</span></section>
  <section class="contact" id="contact"><span>НОВОЕ ОЩУЩЕНИЕ ОТ ВАШЕГО АВТОМОБИЛЯ</span><h2>Каждая деталь<br><em>имеет значение.</em></h2><a href="mailto:hello@noir-detailing.example">ОБСУДИТЬ УСЛУГУ <b>↗</b></a><footer><span>NOIR — ДЕТЕЙЛИНГ-АТЕЛЬЕ</span><span>БЕЗУПРЕЧНОСТЬ В ДЕТАЛЯХ</span><span>© 2026</span></footer></section>
 </main>
+
+<!-- NOIR services drawer -->
+<button class="services-orb" type="button" aria-label="Открыть выбор услуг" aria-expanded="false" aria-controls="services-drawer">
+  <span class="services-orb__dots"><i></i><i></i><i></i></span>
+  <span class="services-orb__label">УСЛУГИ</span>
+</button>
+<div class="services-overlay" id="services-overlay" hidden></div>
+<aside class="services-drawer" id="services-drawer" aria-hidden="true" aria-label="Выбор услуг NOIR">
+  <div class="services-drawer__inner">
+    <div class="services-drawer__top">
+      <span class="services-eyebrow">NOIR <i>/</i> PRIVATE CARE</span>
+      <button class="services-close" type="button" aria-label="Закрыть меню">×</button>
+    </div>
+    <div class="services-view services-view--list">
+      <p class="services-overline">НАПРАВЛЕНИЯ СТУДИИ</p>
+      <h2>Выберите<br><em>свою услугу.</em></h2>
+      <p class="services-intro">Индивидуальный подход к каждому автомобилю — от безупречной чистоты до восстановления деталей.</p>
+      <div class="service-options" role="radiogroup" aria-label="Выберите услугу">
+        <button class="service-option is-selected" type="button" role="radio" aria-checked="true" data-service="Детейлинг">
+          <span class="service-option__number">01</span><span class="service-option__copy"><strong>Детейлинг</strong><small>Полировка, уход и защита кузова</small></span><span class="service-option__arrow">↗</span>
+        </button>
+        <button class="service-option" type="button" role="radio" aria-checked="false" data-service="Автомойка">
+          <span class="service-option__number">02</span><span class="service-option__copy"><strong>Автомойка</strong><small>Деликатная мойка и чистота деталей</small></span><span class="service-option__arrow">↗</span>
+        </button>
+        <button class="service-option" type="button" role="radio" aria-checked="false" data-service="PDR">
+          <span class="service-option__number">03</span><span class="service-option__copy"><strong>PDR</strong><small>Удаление вмятин без покраски</small></span><span class="service-option__arrow">↗</span>
+        </button>
+      </div>
+      <div class="services-drawer__bottom">
+        <div class="services-selected"><span>ВАШ ВЫБОР</span><strong id="selected-service">Детейлинг</strong></div>
+        <button class="services-book" type="button">Записаться <span>↗</span></button>
+        <p class="services-footnote">ПОДБЕРЁМ ПОДХОДЯЩИЙ ФОРМАТ УХОДА</p>
+      </div>
+    </div>
+    <div class="services-view services-view--booking" hidden>
+      <button class="services-back" type="button">← <span>Назад к услугам</span></button>
+      <p class="services-overline">ЗАПИСЬ В NOIR</p>
+      <h2>Давайте<br><em>обсудим детали.</em></h2>
+      <p class="services-intro">Вы выбрали: <strong id="booking-service">Детейлинг</strong>. Оставьте контакты — форма пока работает в демонстрационном режиме.</p>
+      <form class="booking-form">
+        <label>ВАШЕ ИМЯ<input name="name" type="text" placeholder="Как к вам обращаться" required></label>
+        <label>ТЕЛЕФОН<input name="phone" type="tel" placeholder="+44 ..." required></label>
+        <label>КОММЕНТАРИЙ <span class="optional-label">НЕОБЯЗАТЕЛЬНО</span><textarea name="note" rows="3" placeholder="Марка автомобиля или пожелания"></textarea></label>
+        <button class="services-book" type="submit">Подготовить заявку <span>↗</span></button>
+        <p class="booking-note" aria-live="polite">Отправка заявок будет подключена отдельно. Сейчас данные никуда не отправляются.</p>
+      </form>
+    </div>
+  </div>
+</aside>
+
 <script src="script.js" defer></script>
 </body></html>
