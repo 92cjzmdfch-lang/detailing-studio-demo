@@ -214,4 +214,77 @@
 
   render(measureProgress());
   window.addEventListener("load", onScrollOrResize, { once: true });
+
+  // Premium service selector and booking preview (no external submission connected yet).
+  const servicesTrigger = document.querySelector(".services-orb");
+  const servicesDrawer = document.querySelector("#services-drawer");
+  const servicesOverlay = document.querySelector("#services-overlay");
+  const servicesClose = document.querySelector(".services-close");
+  const serviceOptions = Array.from(document.querySelectorAll(".service-option"));
+  const selectedServiceLabel = document.querySelector("#selected-service");
+  const bookingServiceLabel = document.querySelector("#booking-service");
+  const servicesBook = document.querySelector(".services-book");
+  const servicesListView = document.querySelector(".services-view--list");
+  const servicesBookingView = document.querySelector(".services-view--booking");
+  const servicesBack = document.querySelector(".services-back");
+  const bookingForm = document.querySelector(".booking-form");
+  let selectedService = "Детейлинг";
+
+  function openServices() {
+    if (!servicesDrawer || !servicesOverlay) return;
+    servicesOverlay.hidden = false;
+    requestAnimationFrame(() => {
+      servicesOverlay.classList.add("is-visible");
+      servicesDrawer.classList.add("is-open");
+    });
+    servicesDrawer.setAttribute("aria-hidden", "false");
+    servicesTrigger?.setAttribute("aria-expanded", "true");
+    document.body.classList.add("services-menu-open");
+    servicesClose?.focus();
+  }
+  function closeServices() {
+    if (!servicesDrawer || !servicesOverlay) return;
+    servicesDrawer.classList.remove("is-open");
+    servicesOverlay.classList.remove("is-visible");
+    servicesDrawer.setAttribute("aria-hidden", "true");
+    servicesTrigger?.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("services-menu-open");
+    window.setTimeout(() => { servicesOverlay.hidden = true; }, 380);
+    servicesTrigger?.focus();
+  }
+  servicesTrigger?.addEventListener("click", openServices);
+  servicesClose?.addEventListener("click", closeServices);
+  servicesOverlay?.addEventListener("click", closeServices);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && servicesDrawer?.classList.contains("is-open")) closeServices();
+  });
+  serviceOptions.forEach(option => option.addEventListener("click", () => {
+    selectedService = option.dataset.service || "Детейлинг";
+    serviceOptions.forEach(item => {
+      const active = item === option;
+      item.classList.toggle("is-selected", active);
+      item.setAttribute("aria-checked", String(active));
+    });
+    if (selectedServiceLabel) selectedServiceLabel.textContent = selectedService;
+    if (bookingServiceLabel) bookingServiceLabel.textContent = selectedService;
+  }));
+  servicesBook?.addEventListener("click", () => {
+    if (servicesListView) servicesListView.hidden = true;
+    if (servicesBookingView) servicesBookingView.hidden = false;
+    if (bookingServiceLabel) bookingServiceLabel.textContent = selectedService;
+  });
+  servicesBack?.addEventListener("click", () => {
+    if (servicesBookingView) servicesBookingView.hidden = true;
+    if (servicesListView) servicesListView.hidden = false;
+  });
+  bookingForm?.addEventListener("submit", event => {
+    event.preventDefault();
+    const existing = bookingForm.querySelector(".booking-confirmation");
+    if (existing) existing.remove();
+    const note = document.createElement("p");
+    note.className = "booking-confirmation";
+    note.textContent = "Выбрана услуга «" + selectedService + "». Форма оформления готова — подключение отправки заявки добавим следующим этапом. Данные не отправлены.";
+    bookingForm.appendChild(note);
+  });
+
 })();
