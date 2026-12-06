@@ -10,3 +10,57 @@
 .scene-caption.is-updating{opacity:.72;transform:translateY(3px);}
 .scene-caption h1{overflow-wrap:normal;}
 @media(max-width:760px){.scene-caption{width:88vw;}.scene-caption h1{letter-spacing:-.055em;}.scene-topline{letter-spacing:.12em;}.scene-footer{letter-spacing:.12em;}}
+
+
+/* NOIR premium service selector */
+.services-orb{position:fixed;z-index:30;right:26px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:12px;padding:15px 13px;background:rgba(12,15,18,.76);border:1px solid rgba(218,197,158,.45);color:#f0eee9;backdrop-filter:blur(18px);cursor:pointer;transition:background .25s,border-color .25s,transform .25s}
+.services-orb:hover{background:rgba(35,36,35,.94);border-color:#d9c39a;transform:translateY(-50%) translateX(-3px)}
+.services-orb__dots{display:flex;flex-direction:column;gap:5px}
+.services-orb__dots i{display:block;width:4px;height:4px;border-radius:50%;background:#d9c39a;box-shadow:0 0 10px rgba(217,195,154,.45)}
+.services-orb__label{writing-mode:vertical-rl;font-size:8px;letter-spacing:.22em}
+.services-overlay{position:fixed;z-index:39;inset:0;background:rgba(2,4,6,.68);backdrop-filter:blur(5px);opacity:0;transition:opacity .35s}
+.services-overlay.is-visible{opacity:1}
+.services-drawer{position:fixed;z-index:40;right:0;top:0;width:min(510px,100%);height:100dvh;background:radial-gradient(ellipse at 80% 5%,rgba(117,103,81,.16),transparent 42%),linear-gradient(145deg,#171a1d,#0b0e11 72%);border-left:1px solid rgba(220,198,157,.24);color:#f1f0ed;transform:translateX(102%);transition:transform .48s cubic-bezier(.22,.8,.2,1);overflow-y:auto;box-shadow:-30px 0 90px rgba(0,0,0,.3)}
+.services-drawer.is-open{transform:translateX(0)}
+.services-drawer__inner{min-height:100%;padding:34px 42px 30px;display:flex;flex-direction:column}
+.services-drawer__top{display:flex;justify-content:space-between;align-items:center;padding-bottom:28px;border-bottom:1px solid rgba(255,255,255,.12)}
+.services-eyebrow,.services-overline,.services-selected>span,.services-footnote{font-size:8px;letter-spacing:.22em;color:#a8a49a}
+.services-eyebrow i{font-style:normal;color:#b99e70;padding:0 8px}
+.services-close{width:38px;height:38px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:transparent;color:#f4f0e8;font-size:25px;font-weight:200;cursor:pointer;transition:background .2s,border .2s}
+.services-close:hover{background:rgba(255,255,255,.1);border-color:#cbb58c}
+.services-view{padding-top:48px;flex:1;display:flex;flex-direction:column}
+.services-overline{margin:0 0 17px;color:#c3ad84}
+.services-view h2{margin:0;font-size:clamp(42px,5vw,58px);line-height:.98;letter-spacing:-.065em;font-weight:500}
+.services-view h2 em{font-family:Georgia,serif;font-weight:400;color:#cbb995}
+.services-intro{max-width:360px;margin:22px 0 34px;color:#aeb4b8;font-size:12px;line-height:1.9}
+.service-options{border-top:1px solid rgba(255,255,255,.14)}
+.service-option{width:100%;display:grid;grid-template-columns:34px 1fr 24px;gap:14px;align-items:center;text-align:left;padding:23px 3px;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.14);color:#f0efeb;cursor:pointer;transition:padding .25s,background .25s}
+.service-option:hover,.service-option.is-selected{padding-left:12px;padding-right:10px;background:linear-gradient(90deg,rgba(201,177,135,.11),transparent)}
+.service-option__number{align-self:start;padding-top:4px;font-size:9px;letter-spacing:.12em;color:#9b927f}
+.service-option__copy{display:flex;flex-direction:column;gap:7px}
+.service-option__copy strong{font-size:19px;font-weight:500;letter-spacing:-.03em}
+.service-option__copy small{font-size:10px;color:#9da5aa;letter-spacing:.01em}
+.service-option__arrow{width:25px;height:25px;border:1px solid rgba(255,255,255,.22);border-radius:50%;display:grid;place-items:center;font-size:12px;color:#cbb995;transition:background .2s}
+.service-option.is-selected .service-option__arrow{background:#cbb995;color:#151719;border-color:#cbb995}
+.services-drawer__bottom{margin-top:auto;padding-top:28px}
+.services-selected{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.services-selected strong{font-size:12px;font-weight:500;color:#e9ddc5}
+.services-book{width:100%;min-height:58px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;background:#cbb995;border:1px solid #cbb995;color:#171819;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s}
+.services-book:hover{background:#e0d2b6}
+.services-book span{font-size:17px;font-weight:400}
+.services-footnote{text-align:center;margin:15px 0 0;font-size:7px;color:#777f83}
+.services-view--booking{padding-top:34px}
+.services-back{align-self:flex-start;margin:0 0 38px;padding:0;border:0;background:none;color:#cbb995;font-family:inherit;font-size:11px;cursor:pointer}
+.services-back span{padding-left:8px;color:#aeb4b8}
+.booking-form{display:flex;flex-direction:column;gap:20px}
+.booking-form label{display:flex;flex-direction:column;gap:9px;font-size:8px;letter-spacing:.17em;color:#c3ad84}
+.booking-form input,.booking-form textarea{width:100%;padding:14px 0;border:0;border-bottom:1px solid rgba(255,255,255,.23);border-radius:0;outline:0;background:transparent;color:#f1f0ed;font:12px Manrope,Arial,sans-serif;letter-spacing:0;resize:vertical}
+.booking-form input:focus,.booking-form textarea:focus{border-color:#cbb995}
+.booking-form input::placeholder,.booking-form textarea::placeholder{color:#697278}
+.optional-label{margin-left:6px;color:#777f83;font-size:7px}
+.booking-form .services-book{margin-top:7px}
+.booking-note{margin:0;color:#838d92;font-size:9px;line-height:1.7}
+.booking-confirmation{padding:15px;border:1px solid rgba(203,185,149,.4);color:#e9ddc5;font-size:11px;line-height:1.7}
+body.services-menu-open{overflow:hidden}
+@media(max-width:760px){.services-orb{right:12px;padding:12px 10px;gap:9px}.services-drawer{width:100%;border-left:0}.services-drawer__inner{padding:24px 25px 24px}.services-view{padding-top:38px}.services-view h2{font-size:48px}.services-intro{font-size:11px;margin:18px 0 27px}.service-option{padding:20px 2px}.service-option__copy strong{font-size:18px}.services-drawer__bottom{padding-top:22px}.services-back{margin-bottom:30px}}
+@media(prefers-reduced-motion:reduce){.services-drawer,.services-overlay,.services-orb,.service-option{transition:none}}
