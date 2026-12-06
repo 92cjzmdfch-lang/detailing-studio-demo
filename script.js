@@ -65,7 +65,8 @@
     { scene: 1, src: "https://www.pexels.com/download/video/6158137/" },
     { scene: 2, src: "https://www.pexels.com/download/video/6159183/" },
     { scene: 3, src: "https://www.pexels.com/download/video/6158135/" },
-    { scene: 4, src: "https://www.pexels.com/download/video/6157979/" }
+    { scene: 4, src: "https://www.pexels.com/download/video/6157979/" },
+    { scene: 5, src: "https://www.pexels.com/download/video/6157781/" }
   ];
 
   let activeVideoIndex = -1;
