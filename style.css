@@ -66,3 +66,20 @@ body.services-menu-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.services-drawer,.services-overlay,.services-orb,.service-option{transition:none}}
 
 .services-view[hidden]{display:none!important}
+
+
+/* Nested service catalogue */
+.service-group{border-bottom:1px solid rgba(255,255,255,.14)}
+.service-group .service-option{border-bottom:0}
+.service-option__arrow{transform:rotate(0deg);transition:transform .25s}
+.service-group.is-expanded .service-option__arrow{transform:rotate(180deg)}
+.service-suboptions{padding:0 8px 17px 49px;display:grid;gap:0}
+.service-suboptions[hidden]{display:none!important}
+.service-suboption{display:flex;align-items:center;gap:11px;min-height:39px;color:#aeb4b8;font-size:10px;line-height:1.45;cursor:pointer;transition:color .2s}
+.service-suboption:hover{color:#f1e7d4}
+.service-suboption input{appearance:none;flex:0 0 14px;width:14px;height:14px;margin:0;border:1px solid rgba(203,185,149,.55);background:transparent;display:grid;place-items:center;cursor:pointer}
+.service-suboption input:checked{background:#cbb995;border-color:#cbb995}
+.service-suboption input:checked:after{content:"✓";font-size:10px;line-height:1;color:#171819}
+.service-suboption:has(input:checked){color:#eee4d1}
+.booking-subservices{margin:-12px 0 24px;padding:14px 16px;border-left:1px solid #cbb995;background:rgba(203,185,149,.07);color:#cfc4af;font-size:10px;line-height:1.8}
+@media(max-width:760px){.service-suboptions{padding-left:43px}.service-suboption{min-height:42px;font-size:11px}}
