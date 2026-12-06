@@ -220,15 +220,28 @@
   const servicesDrawer = document.querySelector("#services-drawer");
   const servicesOverlay = document.querySelector("#services-overlay");
   const servicesClose = document.querySelector(".services-close");
+  const serviceGroups = Array.from(document.querySelectorAll(".service-group"));
   const serviceOptions = Array.from(document.querySelectorAll(".service-option"));
   const selectedServiceLabel = document.querySelector("#selected-service");
   const bookingServiceLabel = document.querySelector("#booking-service");
+  const bookingSubservices = document.querySelector("#booking-subservices");
   const servicesBook = document.querySelector(".services-book");
   const servicesListView = document.querySelector(".services-view--list");
   const servicesBookingView = document.querySelector(".services-view--booking");
   const servicesBack = document.querySelector(".services-back");
   const bookingForm = document.querySelector(".booking-form");
   let selectedService = "Детейлинг";
+  function getSelectedSubservices() {
+    const activeGroup = serviceGroups.find(group => group.dataset.group === selectedService);
+    return activeGroup ? Array.from(activeGroup.querySelectorAll('input[type="checkbox"]:checked')).map(input => input.value) : [];
+  }
+  function updateBookingSummary() {
+    if (bookingServiceLabel) bookingServiceLabel.textContent = selectedService;
+    if (bookingSubservices) {
+      const items = getSelectedSubservices();
+      bookingSubservices.textContent = items.length ? items.join(" · ") : "Дополнительные услуги не выбраны";
+    }
+  }
 
   function openServices() {
     if (!servicesDrawer || !servicesOverlay) return;
@@ -260,20 +273,29 @@
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && servicesDrawer?.classList.contains("is-open")) closeServices();
   });
-  serviceOptions.forEach(option => option.addEventListener("click", () => {
-    selectedService = option.dataset.service || "Детейлинг";
-    serviceOptions.forEach(item => {
-      const active = item === option;
-      item.classList.toggle("is-selected", active);
-      item.setAttribute("aria-checked", String(active));
+  serviceGroups.forEach(group => {
+    const option = group.querySelector(".service-option");
+    const suboptions = group.querySelector(".service-suboptions");
+    option?.addEventListener("click", () => {
+      selectedService = group.dataset.group || "Детейлинг";
+      serviceGroups.forEach(item => {
+        const active = item === group;
+        item.classList.toggle("is-expanded", active);
+        const itemButton = item.querySelector(".service-option");
+        const itemSuboptions = item.querySelector(".service-suboptions");
+        itemButton?.classList.toggle("is-selected", active);
+        itemButton?.setAttribute("aria-expanded", String(active));
+        if (itemSuboptions) itemSuboptions.hidden = !active;
+      });
+      if (selectedServiceLabel) selectedServiceLabel.textContent = selectedService;
+      updateBookingSummary();
     });
-    if (selectedServiceLabel) selectedServiceLabel.textContent = selectedService;
-    if (bookingServiceLabel) bookingServiceLabel.textContent = selectedService;
-  }));
+    suboptions?.querySelectorAll('input[type="checkbox"]').forEach(input => input.addEventListener("change", updateBookingSummary));
+  });
   servicesBook?.addEventListener("click", () => {
     if (servicesListView) servicesListView.hidden = true;
     if (servicesBookingView) servicesBookingView.hidden = false;
-    if (bookingServiceLabel) bookingServiceLabel.textContent = selectedService;
+    updateBookingSummary();
   });
   servicesBack?.addEventListener("click", () => {
     if (servicesBookingView) servicesBookingView.hidden = true;
@@ -285,7 +307,8 @@
     if (existing) existing.remove();
     const note = document.createElement("p");
     note.className = "booking-confirmation";
-    note.textContent = "Выбрана услуга «" + selectedService + "». Форма оформления готова — подключение отправки заявки добавим следующим этапом. Данные не отправлены.";
+    const chosen = getSelectedSubservices();
+    note.textContent = "Выбрано: «" + selectedService + "»" + (chosen.length ? " — " + chosen.join(", ") : "") + ". Форма оформления готова — подключение отправки заявки добавим следующим этапом. Данные не отправлены.";
     bookingForm.appendChild(note);
   });
 
