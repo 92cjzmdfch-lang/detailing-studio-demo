@@ -170,3 +170,38 @@ body.services-menu-open{overflow:hidden}
   .vehicle-type-option{min-height:60px;padding:7px 6px;gap:6px;font-size:9px}
   .vehicle-type-photo{flex-basis:60px;width:60px;height:40px}
 }
+
+
+/* Mobile performance: keep scroll-driven scenes lightweight. */
+@media (max-width: 760px), (pointer: coarse) {
+  .scene-shell .process-video {
+    display: none;
+    transition: none;
+    filter: none;
+  }
+
+  .scene-caption,
+  .scene-caption.is-updating {
+    transition: opacity .12s ease;
+    transform: none;
+  }
+
+  .services-orb {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(12, 15, 18, .94);
+  }
+
+  .services-overlay {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-caption,
+  .scene-caption.is-updating {
+    transition: none;
+    transform: none;
+  }
+}
