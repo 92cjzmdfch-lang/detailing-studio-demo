@@ -56,26 +56,49 @@
       <div class="service-options" aria-label="Выбор направления и подразделов">
         <section class="service-group is-expanded" data-group="Детейлинг">
           <button class="service-option is-selected" type="button" aria-expanded="true" data-service="Детейлинг">
-            <span class="service-option__number">01</span><span class="service-option__copy"><strong>Детейлинг</strong><small>Полировка, уход и защита кузова</small></span><span class="service-option__arrow">⌄</span>
+            <span class="service-option__number">01</span><span class="service-option__copy"><strong>Детейлинг</strong><small>Полировка и защита кузова</small></span><span class="service-option__arrow">⌄</span>
           </button>
           <div class="service-suboptions">
-            <label class="service-suboption"><input type="checkbox" value="Одноэтапная полировка"><span>Одноэтапная полировка</span></label>
-            <label class="service-suboption"><input type="checkbox" value="Многоэтапная полировка"><span>Многоэтапная полировка</span></label>
-            <label class="service-suboption"><input type="checkbox" value="Керамическая защита кузова"><span>Керамическая защита кузова</span></label>
-            <label class="service-suboption"><input type="checkbox" value="Глубокая химчистка салона"><span>Глубокая химчистка салона</span></label>
-            <label class="service-suboption"><input type="checkbox" value="Полировка фар"><span>Полировка фар</span></label>
+            <details class="service-category" open>
+              <summary>01 <span>Полировка</span></summary>
+              <label class="service-suboption"><input type="checkbox" value="Полировка — одноэтапная"><span>Одноэтапная полировка</span></label>
+              <label class="service-suboption"><input type="checkbox" value="Полировка — многоэтапная"><span>Многоэтапная полировка</span></label>
+              <label class="service-suboption"><input type="checkbox" value="Полировка — финишная"><span>Финишная полировка</span></label>
+              <label class="service-suboption"><input type="checkbox" value="Полировка — фар"><span>Полировка фар</span></label>
+            </details>
+            <details class="service-category">
+              <summary>02 <span>Защита плёнкой</span></summary>
+              <label class="service-suboption"><input type="checkbox" value="Защита плёнкой — полный кузов"><span>Оклейка кузова защитной плёнкой</span></label>
+              <label class="service-suboption"><input type="checkbox" value="Защита плёнкой — передняя часть"><span>Защита передней части автомобиля</span></label>
+              <label class="service-suboption"><input type="checkbox" value="Защита плёнкой — зоны риска"><span>Защита зон риска</span></label>
+              <label class="service-suboption"><input type="checkbox" value="Защита плёнкой — отдельные элементы"><span>Оклейка отдельных элементов</span></label>
+            </details>
           </div>
         </section>
         <section class="service-group" data-group="Автомойка">
           <button class="service-option" type="button" aria-expanded="false" data-service="Автомойка">
-            <span class="service-option__number">02</span><span class="service-option__copy"><strong>Автомойка</strong><small>Деликатная мойка и чистота деталей</small></span><span class="service-option__arrow">⌄</span>
+            <span class="service-option__number">02</span><span class="service-option__copy"><strong>Автомойка</strong><small>Сначала выберите зону автомобиля</small></span><span class="service-option__arrow">⌄</span>
           </button>
           <div class="service-suboptions" hidden>
-            <label class="service-suboption"><input type="checkbox" value="Комплексная мойка кузова"><span>Комплексная мойка кузова</span></label>
-            <label class="service-suboption"><input type="checkbox" value="Мойка кузова и уборка салона"><span>Мойка кузова и уборка салона</span></label>
-            <label class="service-suboption"><input type="checkbox" value="Детальная очистка дисков"><span>Детальная очистка дисков</span></label>
-            <label class="service-suboption"><input type="checkbox" value="Уход за кожей и пластиком"><span>Уход за кожей и пластиком</span></label>
-            <label class="service-suboption"><input type="checkbox" value="Очистка труднодоступных зон"><span>Очистка труднодоступных зон</span></label>
+            <details class="service-category">
+              <summary>01 <span>Кузов</span></summary>
+              <label class="service-suboption"><input type="checkbox" value="Кузов — бережная мойка"><span>Бережная мойка кузова</span></label>
+              <label class="service-suboption"><input type="checkbox" value="Кузов — комплексная мойка"><span>Комплексная мойка кузова</span></label>
+              <label class="service-suboption"><input type="checkbox" value="Кузов — удаление битума и налёта"><span>Удаление битума и дорожного налёта</span></label>
+              <label class="service-suboption"><input type="checkbox" value="Кузов — очистка дисков"><span>Детальная очистка дисков</span></label>
+            </details>
+            <details class="service-category">
+              <summary>02 <span>Салон</span></summary>
+              <label class="service-suboption"><input type="checkbox" value="Салон — поддерживающая уборка"><span>Поддерживающая уборка салона</span></label>
+              <label class="service-suboption"><input type="checkbox" value="Салон — глубокая химчистка"><span>Глубокая химчистка салона</span></label>
+              <label class="service-suboption"><input type="checkbox" value="Салон — уход за кожей"><span>Очистка и уход за кожей</span></label>
+              <label class="service-suboption"><input type="checkbox" value="Салон — уход за пластиком"><span>Очистка и уход за пластиком</span></label>
+            </details>
+            <details class="service-category">
+              <summary>03 <span>Двигатель</span></summary>
+              <label class="service-suboption"><input type="checkbox" value="Двигатель — очистка подкапотного пространства"><span>Очистка подкапотного пространства</span></label>
+              <label class="service-suboption"><input type="checkbox" value="Двигатель — деликатный уход"><span>Деликатный уход за подкапотной зоной</span></label>
+            </details>
           </div>
         </section>
         <section class="service-group" data-group="PDR">
@@ -83,10 +106,23 @@
             <span class="service-option__number">03</span><span class="service-option__copy"><strong>PDR</strong><small>Удаление вмятин без покраски</small></span><span class="service-option__arrow">⌄</span>
           </button>
           <div class="service-suboptions" hidden>
-            <label class="service-suboption"><input type="checkbox" value="Удаление небольших вмятин"><span>Удаление небольших вмятин</span></label>
-            <label class="service-suboption"><input type="checkbox" value="Вмятины от парковки"><span>Вмятины от парковки</span></label>
-            <label class="service-suboption"><input type="checkbox" value="Устранение последствий града"><span>Устранение последствий града</span></label>
-            <label class="service-suboption"><input type="checkbox" value="Вмятины на дверях и крыльях"><span>Вмятины на дверях и крыльях</span></label>
+            <details class="service-category">
+              <summary>01 <span>Парковочные повреждения</span></summary>
+              <label class="service-suboption"><input type="checkbox" value="PDR — небольшие вмятины"><span>Удаление небольших вмятин</span></label>
+              <label class="service-suboption"><input type="checkbox" value="PDR — вмятины от дверей соседних авто"><span>Вмятины от дверей соседних автомобилей</span></label>
+              <label class="service-suboption"><input type="checkbox" value="PDR — вмятины на дверях и крыльях"><span>Вмятины на дверях и крыльях</span></label>
+            </details>
+            <details class="service-category">
+              <summary>02 <span>Повреждения от града</span></summary>
+              <label class="service-suboption"><input type="checkbox" value="PDR — единичные вмятины от града"><span>Единичные вмятины от града</span></label>
+              <label class="service-suboption"><input type="checkbox" value="PDR — комплексное устранение града"><span>Комплексное устранение вмятин от града</span></label>
+            </details>
+            <details class="service-category">
+              <summary>03 <span>Отдельные элементы</span></summary>
+              <label class="service-suboption"><input type="checkbox" value="PDR — капот и крышка багажника"><span>Капот и крышка багажника</span></label>
+              <label class="service-suboption"><input type="checkbox" value="PDR — крыша и стойки"><span>Крыша и стойки</span></label>
+              <label class="service-suboption"><input type="checkbox" value="PDR — оценка сложной вмятины"><span>Оценка сложных и нестандартных вмятин</span></label>
+            </details>
           </div>
         </section>
       </div>
