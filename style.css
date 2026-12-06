@@ -96,3 +96,18 @@ body.services-menu-open{overflow:hidden}
 .service-category .service-suboption{padding-left:13px}
 .service-suboptions{padding-top:4px}
 @media(max-width:760px){.service-category summary{min-height:45px}.service-category summary>span{font-size:12px}}
+
+
+/* Compact vehicle body picker with small side-profile illustrations */
+.vehicle-type-hint{margin:0 0 10px 13px;color:#858d91;font-size:9px;line-height:1.5}
+.vehicle-type-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:0 0 8px 8px}
+.vehicle-type-option{min-height:48px;padding:5px 7px;gap:7px;border:1px solid rgba(255,255,255,.075);background:rgba(255,255,255,.018);font-size:9px;line-height:1.25}
+.vehicle-type-option:hover{border-color:rgba(203,185,149,.4);background:rgba(203,185,149,.06)}
+.vehicle-type-option input{flex-basis:12px;width:12px;height:12px}
+.vehicle-type-option input[type="radio"]{border-radius:50%}
+.vehicle-type-option input[type="radio"]:checked:after{content:"";width:5px;height:5px;border-radius:50%;background:#171819}
+.vehicle-type-icon{flex:0 0 42px;width:42px;height:22px;overflow:visible;fill:rgba(203,185,149,.12);stroke:#cbb995;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.vehicle-type-icon circle{fill:#111518;stroke:#cbb995;stroke-width:1.5}
+.vehicle-type-icon .vehicle-window{fill:rgba(203,185,149,.14);stroke-width:1}
+.vehicle-type-option:has(input:checked){border-color:rgba(203,185,149,.65);background:rgba(203,185,149,.09);color:#f1e7d4}
+@media(max-width:420px){.vehicle-type-grid{gap:4px;padding-left:3px}.vehicle-type-option{padding:5px;gap:5px;font-size:8px}.vehicle-type-icon{flex-basis:36px;width:36px}}
