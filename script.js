@@ -117,12 +117,16 @@
     }
   }
 
+  // Phones use the lightweight scene gradient instead of decoding two
+  // full-screen videos while the user scrolls through the sticky experience.
+  const mobilePerformanceMode = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
+
   function setupVideo(video, index) {
     video.muted = true;
     video.defaultMuted = true;
     video.playsInline = true;
     video.loop = true;
-    video.preload = "auto";
+    video.preload = mobilePerformanceMode ? "none" : "auto";
 
     video.addEventListener("canplay", () => {
       activateVideo(video, index, Number(video.dataset.scene));
@@ -145,6 +149,10 @@
   videos.forEach(setupVideo);
 
   function requestClip(sceneIndex) {
+    // Avoid network requests, video decoding and cross-fades on mobile.
+    // The scene's CSS gradient remains as a deliberate low-cost visual fallback.
+    if (mobilePerformanceMode) return;
+
     const clip = clips.find(item => item.scene === sceneIndex);
     if (!clip || !videos.length) return;
 
