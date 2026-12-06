@@ -176,7 +176,7 @@ body.services-menu-open{overflow:hidden}
 @media (max-width: 760px), (pointer: coarse) {
   .scene-shell .process-video {
     display: block;
-    transition: none;
+    transition: opacity .28s ease;
     filter: brightness(.72) contrast(1.04) saturate(.78);
   }
 
