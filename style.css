@@ -111,3 +111,13 @@ body.services-menu-open{overflow:hidden}
 .vehicle-type-icon .vehicle-window{fill:rgba(203,185,149,.14);stroke-width:1}
 .vehicle-type-option:has(input:checked){border-color:rgba(203,185,149,.65);background:rgba(203,185,149,.09);color:#f1e7d4}
 @media(max-width:420px){.vehicle-type-grid{gap:4px;padding-left:3px}.vehicle-type-option{padding:5px;gap:5px;font-size:8px}.vehicle-type-icon{flex-basis:36px;width:36px}}
+
+
+/* More recognizable, individually shaped vehicle silhouettes */
+.vehicle-type-icon{flex-basis:50px;width:50px;height:25px;overflow:visible;stroke-linecap:round;stroke-linejoin:round}
+.vehicle-type-icon .vehicle-shell{fill:rgba(203,185,149,.16);stroke:#d4c19c;stroke-width:1.35}
+.vehicle-type-icon .vehicle-glass{fill:rgba(190,211,222,.23);stroke:#c9d0d2;stroke-width:.9}
+.vehicle-type-icon .vehicle-detail{fill:none;stroke:rgba(224,211,186,.7);stroke-width:.8}
+.vehicle-type-icon .vehicle-wheel{fill:#111518;stroke:#d4c19c;stroke-width:1.4}
+.vehicle-type-icon .vehicle-hub{fill:#9b8b70;stroke:#e2d4b8;stroke-width:.7}
+@media(max-width:420px){.vehicle-type-icon{flex-basis:43px;width:43px;height:22px}}
