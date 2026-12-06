@@ -232,6 +232,8 @@
 
   function openServices() {
     if (!servicesDrawer || !servicesOverlay) return;
+    if (servicesBookingView) servicesBookingView.hidden = true;
+    if (servicesListView) servicesListView.hidden = false;
     servicesOverlay.hidden = false;
     requestAnimationFrame(() => {
       servicesOverlay.classList.add("is-visible");
