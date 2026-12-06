@@ -136,3 +136,37 @@ body.services-menu-open{overflow:hidden}
 .vehicle-photo--8{background-position:50% 100%}
 .vehicle-photo--9{background-position:100% 100%}
 @media(max-width:420px){.vehicle-type-photo{flex-basis:46px;width:46px;height:30px}}
+
+
+/* Roomier vehicle body selector */
+.vehicle-type-grid{
+  gap:8px;
+  padding:2px 0 12px 8px;
+}
+.vehicle-type-option{
+  min-height:66px;
+  padding:8px 9px;
+  gap:10px;
+  font-size:10px;
+  line-height:1.35;
+}
+.vehicle-type-photo{
+  flex-basis:76px;
+  width:76px;
+  height:48px;
+  border-radius:4px;
+}
+.vehicle-type-option input{
+  flex-basis:13px;
+  width:13px;
+  height:13px;
+}
+.vehicle-type-hint{
+  margin-bottom:12px;
+  font-size:10px;
+}
+@media(max-width:420px){
+  .vehicle-type-grid{gap:6px;padding-left:3px}
+  .vehicle-type-option{min-height:60px;padding:7px 6px;gap:6px;font-size:9px}
+  .vehicle-type-photo{flex-basis:60px;width:60px;height:40px}
+}
