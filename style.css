@@ -83,3 +83,16 @@ body.services-menu-open{overflow:hidden}
 .service-suboption:has(input:checked){color:#eee4d1}
 .booking-subservices{margin:-12px 0 24px;padding:14px 16px;border-left:1px solid #cbb995;background:rgba(203,185,149,.07);color:#cfc4af;font-size:10px;line-height:1.8}
 @media(max-width:760px){.service-suboptions{padding-left:43px}.service-suboption{min-height:42px;font-size:11px}}
+
+
+/* Clear second-level service categories */
+.service-category{border-top:1px solid rgba(255,255,255,.09);padding:0 0 8px}
+.service-category:first-child{border-top:0}
+.service-category summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:42px;color:#d9c7a5;font-size:10px;letter-spacing:.04em;cursor:pointer;user-select:none}
+.service-category summary::-webkit-details-marker{display:none}
+.service-category summary:after{content:"+";margin-left:auto;width:20px;height:20px;display:grid;place-items:center;border:1px solid rgba(203,185,149,.35);border-radius:50%;font-size:13px;color:#cbb995}
+.service-category[open] summary:after{content:"−";background:rgba(203,185,149,.12)}
+.service-category summary>span{color:#eee9df;font-size:11px;letter-spacing:.01em}
+.service-category .service-suboption{padding-left:13px}
+.service-suboptions{padding-top:4px}
+@media(max-width:760px){.service-category summary{min-height:45px}.service-category summary>span{font-size:12px}}
