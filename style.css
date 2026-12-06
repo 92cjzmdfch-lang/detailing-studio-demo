@@ -172,12 +172,12 @@ body.services-menu-open{overflow:hidden}
 }
 
 
-/* Mobile performance: keep scroll-driven scenes lightweight. */
+/* Mobile performance: show the current scene video without cross-fades. */
 @media (max-width: 760px), (pointer: coarse) {
   .scene-shell .process-video {
-    display: none;
+    display: block;
     transition: none;
-    filter: none;
+    filter: brightness(.72) contrast(1.04) saturate(.78);
   }
 
   .scene-caption,
