@@ -154,9 +154,9 @@
 
     if (sceneIndex === activeClipScene || sceneIndex === pendingClipScene) return;
 
-    // Reuse one video element on phones to keep memory and decoding costs low.
-    // Desktop keeps the two-element cross-fade.
-    const targetIndex = mobilePerformanceMode ? 0 : (activeVideoIndex === 0 ? 1 : 0);
+    // Alternate video elements on every device: keep the previous frame visible
+    // until the next clip is ready, then cross-fade without a blank interval.
+    const targetIndex = activeVideoIndex === 0 ? 1 : 0;
     const target = videos[targetIndex];
     if (!target) return;
 
