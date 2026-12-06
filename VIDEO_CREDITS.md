@@ -1,4 +1,4 @@
-# NOIR video sources
+# BETA video sources
 
 The scroll-driven process sequence uses video files linked from Pexels. Each selected Pexels video page identifies the clip as free to use under the Pexels License. Check the live source page and license again before major commercial campaigns or if replacing an asset.
 
