@@ -117,8 +117,8 @@
     }
   }
 
-  // Phones use the lightweight scene gradient instead of decoding two
-  // full-screen videos while the user scrolls through the sticky experience.
+  // Phones load only the current scene clip on demand to preserve the video portfolio
+  // without downloading or decoding two full-screen videos at once.
   const mobilePerformanceMode = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
 
   function setupVideo(video, index) {
@@ -149,16 +149,14 @@
   videos.forEach(setupVideo);
 
   function requestClip(sceneIndex) {
-    // Avoid network requests, video decoding and cross-fades on mobile.
-    // The scene's CSS gradient remains as a deliberate low-cost visual fallback.
-    if (mobilePerformanceMode) return;
-
     const clip = clips.find(item => item.scene === sceneIndex);
     if (!clip || !videos.length) return;
 
     if (sceneIndex === activeClipScene || sceneIndex === pendingClipScene) return;
 
-    const targetIndex = activeVideoIndex === 0 ? 1 : 0;
+    // Reuse one video element on phones to keep memory and decoding costs low.
+    // Desktop keeps the two-element cross-fade.
+    const targetIndex = mobilePerformanceMode ? 0 : (activeVideoIndex === 0 ? 1 : 0);
     const target = videos[targetIndex];
     if (!target) return;
 
