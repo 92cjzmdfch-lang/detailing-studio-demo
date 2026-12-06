@@ -10,4 +10,4 @@ The scroll-driven process sequence uses video files linked from Pexels. Each sel
 | Detail finishing | 6158135 | Pavel Danilyuk | https://www.pexels.com/video/close-up-video-of-a-man-polishing-the-side-of-the-car-6158135/ |
 | Light inspection | 6157979 | Pavel Danilyuk | https://www.pexels.com/video/man-reflecting-light-of-a-car-body-6157979/ |
 
-The browser requests the corresponding Pexels download endpoint for the active stage. The final departure stage continues to use the local BMW M5 G90 3D scene.
+The browser requests the corresponding Pexels download endpoint for stages 1–5. On the final stage, the last successfully loaded clip remains visible so the transition does not flash to an empty background. The former 3D vehicle scene is no longer loaded by the website.
