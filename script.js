@@ -190,7 +190,13 @@
 
     const scene = scenes[sceneIndex];
     if (!scene) return;
-    if (caption) caption.classList.add("is-updating");
+    if (caption) {
+      caption.classList.add("is-updating");
+      caption.classList.remove("is-scene-enter");
+      // Restart the short text reveal for each chapter without affecting video loading.
+      void caption.offsetWidth;
+      caption.classList.add("is-scene-enter");
+    }
 
     if (refs.number) refs.number.textContent = String(sceneIndex + 1).padStart(2, "0");
     if (refs.kicker) refs.kicker.textContent = scene.kicker;
