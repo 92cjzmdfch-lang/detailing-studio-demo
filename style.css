@@ -467,7 +467,7 @@ footer{border-color:rgba(201,174,125,.2)}
 /* Mercedes-Maybach S-Class demo image for the comparison slider.
    Pexels photo by Igor Dedik; left side is intentionally muted as a visual demo,
    not a claim that this exact vehicle was photographed before and after detailing. */
-.before-after-image{background-image:url("https://raw.githubusercontent.com/92cjzmdfch-lang/detailing-studio-demo/main/maybach-before-after-web.jpg");background-size:cover;background-position:center 58%}
+.before-after-image{background-image:url("https://raw.githubusercontent.com/92cjzmdfch-lang/detailing-studio-demo/main/%D0%94%D0%BE%20%D0%B8%20%D0%BF%D0%BE%D1%81%D0%BB%D0%B5_%20%D0%B1%D0%BB%D0%B5%D1%81%D0%BA%20Mercedes.png");background-size:cover;background-position:center 58%}
 .before-after-image--before{filter:brightness(.55) saturate(.62) contrast(.92)}
 .before-after-image--after{filter:brightness(1.04) saturate(1.06) contrast(1.04)}
 @media(max-width:760px){.before-after-image{background-position:center 58%}}
