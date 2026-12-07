@@ -210,7 +210,17 @@
     if (scrollFrame) return;
     scrollFrame = window.requestAnimationFrame(() => {
       scrollFrame = 0;
-      render(measureProgress());
+      const quickService = document.querySelector("#quick-service");
+  const quickCar = document.querySelector("#quick-car");
+  const quickSummary = document.querySelector("#quick-summary");
+  function updateQuickSummary() {
+    if (quickSummary) quickSummary.textContent = "Выбрано: " + (quickService?.value || "Детейлинг") + " · " + (quickCar?.value || "Седан / хэтчбек");
+  }
+  quickService?.addEventListener("change", updateQuickSummary);
+  quickCar?.addEventListener("change", updateQuickSummary);
+  updateQuickSummary();
+
+  render(measureProgress());
     });
   }
 
@@ -223,6 +233,7 @@
 
   // Premium service selector and booking preview (no external submission connected yet).
   const servicesTrigger = document.querySelector(".services-orb");
+  document.querySelectorAll("[data-open-services]").forEach(button => button.addEventListener("click", () => servicesTrigger?.click()));
   const servicesDrawer = document.querySelector("#services-drawer");
   const servicesOverlay = document.querySelector("#services-overlay");
   const servicesClose = document.querySelector(".services-close");
