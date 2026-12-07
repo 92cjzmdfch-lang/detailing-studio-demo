@@ -496,3 +496,23 @@ footer{border-color:rgba(201,174,125,.2)}
 .before-after-image--after{will-change:clip-path;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .before-after-divider{will-change:left;transform:translateZ(0)}
 .before-after-visual{contain:paint}
+
+
+/* Lightweight comparison: a fixed-size image inside a clipped viewport. */
+.before-after-visual{--split:50;touch-action:pan-y;cursor:ew-resize}
+.before-after-image--after{clip-path:none!important;will-change:auto}
+.before-after-after-window{
+  position:absolute;inset:0 auto 0 0;
+  width:calc(var(--split)*1%);
+  height:100%;overflow:hidden;
+  pointer-events:none;
+}
+.before-after-after-window .before-after-image--after{
+  position:absolute;inset:0 auto 0 0;
+  width:calc(10000% / var(--split));
+  height:100%;
+  max-width:none;
+}
+.before-after-divider{left:calc(var(--split)*1%);will-change:auto;transform:translateX(-.5px)}
+.before-after-range{pointer-events:auto;opacity:0;touch-action:pan-y;z-index:6}
+.before-after-range:focus-visible{opacity:1}
