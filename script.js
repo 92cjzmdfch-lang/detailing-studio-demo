@@ -374,38 +374,53 @@
   });
 
 
-  // Single accessible before/after slider: mouse, touch, and keyboard.
+  // Smooth before/after slider: update visual styles at most once per display frame.
   const comparison = document.querySelector(".before-after-visual");
   const comparisonRange = document.querySelector(".before-after-range");
   if (comparison && comparisonRange) {
-    const updateComparison = () => {
-      const value = Number(comparisonRange.value);
-      comparison.style.setProperty("--split", value + "%");
-      comparisonRange.setAttribute("aria-valuetext", value + "% после");
-    };
-    const setComparisonFromPointer = event => {
-      const rect = comparison.getBoundingClientRect();
-      if (!rect.width) return;
-      const value = Math.max(5, Math.min(95, ((event.clientX - rect.left) / rect.width) * 100));
-      comparisonRange.value = String(Math.round(value));
-      updateComparison();
-    };
     let isDraggingComparison = false;
+    let pendingPointerX = null;
+    let comparisonFrame = 0;
+    const renderComparison = preciseValue => {
+      const value = Math.max(5, Math.min(95, preciseValue));
+      comparison.style.setProperty("--split", value.toFixed(2) + "%");
+      comparisonRange.value = String(Math.round(value));
+      comparisonRange.setAttribute("aria-valuetext", Math.round(value) + "% после");
+    };
+    const queuePointerUpdate = clientX => {
+      pendingPointerX = clientX;
+      if (comparisonFrame) return;
+      comparisonFrame = requestAnimationFrame(() => {
+        comparisonFrame = 0;
+        if (pendingPointerX === null) return;
+        const rect = comparison.getBoundingClientRect();
+        if (!rect.width) return;
+        renderComparison(((pendingPointerX - rect.left) / rect.width) * 100);
+        pendingPointerX = null;
+      });
+    };
     comparison.addEventListener("pointerdown", event => {
       if (event.pointerType === "mouse" && event.button !== 0) return;
       isDraggingComparison = true;
       comparison.setPointerCapture(event.pointerId);
-      setComparisonFromPointer(event);
+      queuePointerUpdate(event.clientX);
     });
     comparison.addEventListener("pointermove", event => {
-      if (isDraggingComparison) setComparisonFromPointer(event);
+      if (isDraggingComparison) queuePointerUpdate(event.clientX);
     });
-    const stopComparisonDrag = () => { isDraggingComparison = false; };
+    const stopComparisonDrag = () => {
+      isDraggingComparison = false;
+      pendingPointerX = null;
+      if (comparisonFrame) {
+        cancelAnimationFrame(comparisonFrame);
+        comparisonFrame = 0;
+      }
+    };
     comparison.addEventListener("pointerup", stopComparisonDrag);
     comparison.addEventListener("pointercancel", stopComparisonDrag);
-    comparisonRange.addEventListener("input", updateComparison);
-    comparisonRange.addEventListener("change", updateComparison);
-    updateComparison();
+    comparisonRange.addEventListener("input", () => renderComparison(Number(comparisonRange.value)));
+    comparisonRange.addEventListener("change", () => renderComparison(Number(comparisonRange.value)));
+    renderComparison(Number(comparisonRange.value));
   }
 
   // Lightweight scroll reveals. Keeps all content visible if IntersectionObserver is unavailable.
