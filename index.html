@@ -12,8 +12,8 @@
 <body>
 <header class="site-header">
  <a class="brand" href="#top"><span class="brand-mark">N</span><span>BETA<small>ДЕТЕЙЛИНГ-АТЕЛЬЕ</small></span></a>
- <nav class="main-nav"><a href="#experience">ЭТАПЫ РАБОТЫ</a><a href="#studio">СТУДИЯ</a><a href="#contact">КОНТАКТЫ</a></nav>
- <a class="header-contact" href="mailto:hello@noir-detailing.example">ЗАПИСАТЬСЯ <span>↗</span></a>
+ <nav class="main-nav"><a href="#services">УСЛУГИ</a><a href="#advantages">ПРЕИМУЩЕСТВА</a><a href="#experience">ЭТАПЫ РАБОТЫ</a><a href="#contact">КОНТАКТЫ</a></nav>
+ <button class="header-contact" type="button" data-open-services>ЗАПИСАТЬСЯ <span>↗</span></button>
 </header>
 <main id="top">
  <section class="experience" id="experience">
@@ -29,12 +29,41 @@
     <p id="step-text">Покажем, как внимательная работа и точность превращают уход за автомобилем в настоящее мастерство.</p>
    </div>
    <div class="scene-footer"><span>ЛИСТАЙТЕ, ЧТОБЫ УЗНАТЬ БОЛЬШЕ</span><div class="progress-track"><i id="progress-fill"></i></div><span id="step-label">ПОРТФОЛИО BETA</span></div>
-   <div class="scene-corner">ОСНОВАНО В 2026 <b>·</b> ЛОНДОН</div>
+   <div class="scene-corner">ПРЕМИАЛЬНЫЙ УХОД <b>·</b> ВАШ ГОРОД</div>
   </div>
   <div class="scene-track" aria-hidden="true"></div>
  </section>
  <section class="studio-strip" id="studio"><span>СТАНДАРТ BETA</span><p>Точность в каждом движении. Забота в каждой детали. От первого осмотра до финального блеска.</p><span>01 — 06</span></section>
- <section class="contact" id="contact"><span>НОВОЕ ОЩУЩЕНИЕ ОТ ВАШЕГО АВТОМОБИЛЯ</span><h2>Каждая деталь<br><em>имеет значение.</em></h2><a href="mailto:hello@noir-detailing.example">ОБСУДИТЬ УСЛУГУ <b>↗</b></a><footer><span>BETA — ДЕТЕЙЛИНГ-АТЕЛЬЕ</span><span>БЕЗУПРЕЧНОСТЬ В ДЕТАЛЯХ</span><span>© 2026</span></footer></section>
+ <section class="premium-section" id="services">
+  <div class="section-heading"><span class="eyebrow">НАПРАВЛЕНИЯ / 01</span><h2>Уход, который<br><em>видно сразу.</em></h2><p>Подберите услугу под состояние автомобиля и желаемый результат. Состав работ и стоимость подтверждаются после осмотра.</p></div>
+  <div class="premium-grid">
+   <article class="premium-card"><span>01 / DETAILING</span><h3>Детейлинг</h3><p>Полировка, коррекция лакокрасочного покрытия и защитные составы.</p><button type="button" data-open-services>Выбрать услугу ↗</button></article>
+   <article class="premium-card"><span>02 / CAR CARE</span><h3>Автомойка</h3><p>Бережный уход за кузовом, колёсами и интерьером автомобиля.</p><button type="button" data-open-services>Выбрать услугу ↗</button></article>
+   <article class="premium-card"><span>03 / PDR</span><h3>Удаление вмятин</h3><p>Восстановление формы кузовных элементов без окрашивания, если технология применима.</p><button type="button" data-open-services>Выбрать услугу ↗</button></article>
+  </div>
+ </section>
+ <section class="premium-section premium-section--soft" id="advantages">
+  <div class="section-heading"><span class="eyebrow">ПОДХОД / 02</span><h2>Внимание<br><em>к каждой детали.</em></h2></div>
+  <div class="benefit-list">
+   <article><b>01</b><div><h3>Сначала диагностика</h3><p>Оцениваем состояние автомобиля и согласовываем подход до начала работ.</p></div></article>
+   <article><b>02</b><div><h3>Понятный план</h3><p>Объясняем состав услуги, этапы и ожидаемый результат без скрытых условий.</p></div></article>
+   <article><b>03</b><div><h3>Контроль результата</h3><p>Проверяем выполненную работу и показываем результат владельцу автомобиля.</p></div></article>
+  </div>
+ </section>
+ <section class="premium-section">
+  <div class="section-heading"><span class="eyebrow">ПОДБОР / 03</span><h2>Начнём<br><em>с вашего автомобиля.</em></h2><p>Выберите направление и тип автомобиля — мы подготовим заявку для консультации. Это не автоматический расчёт цены.</p></div>
+  <div class="quick-pick">
+   <label>НАПРАВЛЕНИЕ<select id="quick-service"><option>Детейлинг</option><option>Автомойка</option><option>PDR — удаление вмятин</option></select></label>
+   <label>АВТОМОБИЛЬ<select id="quick-car"><option>Седан / хэтчбек</option><option>Универсал</option><option>Кроссовер / SUV</option><option>Внедорожник</option><option>Минивэн</option></select></label>
+   <p id="quick-summary" aria-live="polite">Выбрано: Детейлинг · Седан / хэтчбек</p>
+   <button type="button" class="gold-button" data-open-services>Обсудить услугу <span>↗</span></button>
+  </div>
+ </section>
+ <section class="premium-section premium-section--soft">
+  <div class="section-heading"><span class="eyebrow">ПРОЦЕСС / 04</span><h2>От первого обращения<br><em>до готового результата.</em></h2></div>
+  <div class="steps-grid"><article><b>01</b><h3>Заявка</h3><p>Расскажите, что хотите сделать с автомобилем.</p></article><article><b>02</b><h3>Осмотр</h3><p>Уточняем состояние и подбираем решение.</p></article><article><b>03</b><h3>Работа</h3><p>Выполняем согласованный перечень услуг.</p></article><article><b>04</b><h3>Выдача</h3><p>Проверяем результат и передаём автомобиль.</p></article></div>
+ </section>
+ <section class="contact" id="contact"><span>ВАШ АВТОМОБИЛЬ ЗАСЛУЖИВАЕТ БОЛЬШЕГО</span><h2>Начните с<br><em>консультации.</em></h2><button type="button" class="contact-action" data-open-services>ВЫБРАТЬ УСЛУГУ <b>↗</b></button><p class="demo-disclaimer">Демонстрационный макет: название, город, контакты, фотографии работ и канал приёма заявок настраиваются под конкретную студию.</p><footer><span>BETA — ДЕТЕЙЛИНГ-АТЕЛЬЕ</span><span>ПРЕМИАЛЬНЫЙ УХОД ЗА АВТОМОБИЛЕМ</span><span>© 2026</span></footer></section>
 </main>
 
 <!-- BETA services drawer -->
@@ -154,10 +183,10 @@
       <p class="services-intro">Направление: <strong id="booking-service">Детейлинг</strong></p><div class="booking-subservices" id="booking-subservices">Дополнительные услуги не выбраны</div><p class="services-intro">Оставьте контакты, чтобы подготовить заявку.</p>
       <form class="booking-form">
         <label>ВАШЕ ИМЯ<input name="name" type="text" placeholder="Как к вам обращаться" required></label>
-        <label>ТЕЛЕФОН<input name="phone" type="tel" placeholder="+44 ..." required></label>
+        <label>ТЕЛЕФОН<input name="phone" type="tel" placeholder="Ваш номер телефона" required></label>
         <label>КОММЕНТАРИЙ <span class="optional-label">НЕОБЯЗАТЕЛЬНО</span><textarea name="note" rows="3" placeholder="Марка автомобиля или пожелания"></textarea></label>
         <button class="services-book" type="submit">Подготовить заявку <span>↗</span></button>
-        <p class="booking-note" aria-live="polite">Отправка заявок будет подключена отдельно. Сейчас данные никуда не отправляются.</p>
+        <p class="booking-note" aria-live="polite">Демо-форма: перед запуском сайта подключим Telegram или CRM владельца студии. Сейчас заявка не отправляется.</p>
       </form>
     </div>
   </div>
