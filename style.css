@@ -491,3 +491,8 @@ footer{border-color:rgba(201,174,125,.2)}
   .before-after-image--before{background-position:left center}
   .before-after-image--after{background-position:right center}
 }
+
+/* Keep the comparison layers ready for frame-by-frame clipping updates. */
+.before-after-image--after{will-change:clip-path;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.before-after-divider{will-change:left;transform:translateZ(0)}
+.before-after-visual{contain:paint}
