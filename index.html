@@ -182,11 +182,29 @@
       <h2>Давайте<br><em>обсудим детали.</em></h2>
       <p class="services-intro">Направление: <strong id="booking-service">Детейлинг</strong></p><div class="booking-subservices" id="booking-subservices">Дополнительные услуги не выбраны</div><p class="services-intro">Оставьте контакты, чтобы подготовить заявку.</p>
       <form class="booking-form">
-        <label>ВАШЕ ИМЯ<input name="name" type="text" placeholder="Как к вам обращаться" required></label>
-        <label>ТЕЛЕФОН<input name="phone" type="tel" placeholder="Ваш номер телефона" required></label>
+        <div class="booking-schedule">
+          <p class="booking-schedule__eyebrow">ШАГ 02 · ДАТА И ВРЕМЯ</p>
+          <h3>Когда вам удобно?</h3>
+          <div class="booking-schedule__fields">
+            <label>ДАТА ВИЗИТА
+              <span class="booking-field-icon"><span>◷</span><input name="visit_date" type="date" required aria-label="Дата визита"></span>
+            </label>
+            <label>ЖЕЛАЕМОЕ ВРЕМЯ
+              <select name="visit_time" required>
+                <option value="" selected disabled>Выберите время</option>
+                <option>09:00</option><option>10:00</option><option>11:00</option>
+                <option>12:00</option><option>13:00</option><option>14:00</option>
+                <option>15:00</option><option>16:00</option><option>17:00</option>
+              </select>
+            </label>
+          </div>
+          <p class="booking-schedule__hint">Это пожелание по времени. Менеджер подтвердит запись в ответном сообщении.</p>
+        </div>
+        <label>ВАШЕ ИМЯ<input name="name" type="text" placeholder="Как к вам обращаться" autocomplete="name" required></label>
+        <label>ТЕЛЕФОН<input name="phone" type="tel" placeholder="Ваш номер телефона" autocomplete="tel" required></label>
         <label>КОММЕНТАРИЙ <span class="optional-label">НЕОБЯЗАТЕЛЬНО</span><textarea name="note" rows="3" placeholder="Марка автомобиля или пожелания"></textarea></label>
-        <button class="services-book" type="submit">Подготовить заявку <span>↗</span></button>
-        <p class="booking-note" aria-live="polite">Демо-форма: перед запуском сайта подключим Telegram или CRM владельца студии. Сейчас заявка не отправляется.</p>
+        <button class="services-book" type="submit">Отправить заявку <span>↗</span></button>
+        <p class="booking-note" aria-live="polite">После отправки мы свяжемся с вами, чтобы подтвердить дату и время.</p>
       </form>
     </div>
   </div>
