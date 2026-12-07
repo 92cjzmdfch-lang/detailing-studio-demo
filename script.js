@@ -374,18 +374,28 @@
   });
 
 
-  // Use the browser's native range input for smooth, low-overhead pointer/touch handling.
+  // Coalesce native range updates to one visual write per animation frame.
   const comparison = document.querySelector(".before-after-visual");
   const comparisonRange = document.querySelector(".before-after-range");
   if (comparison && comparisonRange) {
-    const renderComparison = value => {
-      const split = Math.max(5, Math.min(95, Number(value) || 50));
-      comparison.style.setProperty("--split", String(split));
+    let comparisonFrame = 0;
+    let latestSplit = Number(comparisonRange.value) || 50;
+    const renderComparison = () => {
+      comparisonFrame = 0;
+      const split = Math.max(5, Math.min(95, latestSplit));
+      comparison.style.setProperty("--split", split + "%");
       comparisonRange.setAttribute("aria-valuetext", split + "% после");
     };
-    comparisonRange.addEventListener("input", event => renderComparison(event.currentTarget.value), { passive: true });
-    comparisonRange.addEventListener("change", event => renderComparison(event.currentTarget.value), { passive: true });
-    renderComparison(comparisonRange.value);
+    comparisonRange.addEventListener("input", event => {
+      latestSplit = Number(event.currentTarget.value) || 50;
+      if (!comparisonFrame) comparisonFrame = requestAnimationFrame(renderComparison);
+    }, { passive: true });
+    comparisonRange.addEventListener("change", event => {
+      latestSplit = Number(event.currentTarget.value) || 50;
+      if (comparisonFrame) cancelAnimationFrame(comparisonFrame);
+      renderComparison();
+    });
+    renderComparison();
   }
 
   // Lightweight scroll reveals. Keeps all content visible if IntersectionObserver is unavailable.
