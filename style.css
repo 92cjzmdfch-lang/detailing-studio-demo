@@ -490,3 +490,30 @@ footer{border-color:rgba(201,174,125,.2)}
 .booking-time-option input:focus-visible+span{outline:2px solid #e0c99d;outline-offset:3px}
 .booking-schedule__hint{padding-left:11px;border-left:1px solid rgba(203,185,149,.5)}
 @media(max-width:390px){.booking-schedule{padding:18px 14px}.booking-time-grid{gap:7px}.booking-time-option span{min-height:41px;font-size:10px}}
+
+
+/* Make the header booking CTA unmistakably visible */
+.site-header .header-contact{
+  display:inline-flex;align-items:center;justify-content:center;gap:18px;
+  min-width:196px;min-height:54px;padding:0 22px;
+  border:1px solid #d6bd91;border-radius:1px;
+  background:linear-gradient(110deg,#b99b68 0%,#e0c99c 52%,#b99b68 100%);
+  color:#17130d!important;
+  font-family:Manrope,Arial,sans-serif;font-size:9px;font-weight:800;
+  letter-spacing:.2em;text-shadow:none;
+  box-shadow:0 7px 24px rgba(0,0,0,.24),0 0 20px rgba(201,174,125,.13);
+  opacity:1;visibility:visible;position:relative;z-index:22;
+  transition:transform .25s ease,box-shadow .25s ease,filter .25s ease;
+}
+.site-header .header-contact span{padding:0;color:#17130d;font-size:14px;line-height:1}
+.site-header .header-contact:hover{
+  color:#100e0a!important;filter:brightness(1.08);
+  transform:translateY(-2px);
+  border-color:#ead7b4;
+  box-shadow:0 11px 30px rgba(0,0,0,.3),0 0 25px rgba(201,174,125,.22);
+  letter-spacing:.2em;
+}
+.site-header .header-contact:focus-visible{outline:2px solid #f1dfbd;outline-offset:4px}
+@media(max-width:760px){
+  .site-header .header-contact{min-width:138px;min-height:44px;padding:0 13px;gap:10px;font-size:8px}
+}
