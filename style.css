@@ -464,3 +464,29 @@ footer{border-color:rgba(201,174,125,.2)}
 .booking-schedule__hint{margin:13px 0 0;color:#92908a;font-size:9px;line-height:1.65;letter-spacing:0}
 .booking-form input[type="date"]{accent-color:#cbb995}
 @media(max-width:390px){.booking-schedule{padding:17px 13px}.booking-schedule__fields{grid-template-columns:1fr;gap:13px}.booking-schedule h3{font-size:20px}}
+
+
+/* Refined booking calendar and selectable time chips */
+.booking-schedule{padding:22px 20px 19px;border-color:rgba(203,185,149,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.025),0 16px 36px rgba(0,0,0,.13)}
+.booking-schedule__eyebrow{display:flex;align-items:center;gap:9px}
+.booking-schedule__eyebrow:before{content:"";width:18px;height:1px;background:#cbb995;opacity:.8}
+.booking-schedule h3{margin-bottom:21px;font-size:23px}
+.booking-date-panel>label,.booking-time-panel legend{display:block;margin:0 0 10px;color:#c3ad84;font-size:8px;font-weight:600;letter-spacing:.17em}
+.booking-date-control{position:relative;display:flex;align-items:center;min-height:58px;padding:0 13px;border:1px solid rgba(203,185,149,.34);background:rgba(7,7,6,.42);transition:border-color .2s,background .2s}
+.booking-date-control:focus-within{border-color:#cbb995;background:rgba(203,185,149,.055)}
+.booking-date-control__icon{flex:0 0 auto;margin-right:11px;color:#cbb995;font-size:19px;line-height:1}
+.booking-date-control input{flex:1;min-width:0;width:100%;padding:16px 0;border:0!important;background:transparent!important;color:#f2eadb!important;font-size:13px!important;letter-spacing:.025em!important}
+.booking-date-control input:focus{outline:0!important}
+.booking-date-control input::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.8;filter:sepia(.5) saturate(.7)}
+.booking-date-control__caption{display:none}
+.booking-time-panel{min-width:0;margin:21px 0 0;padding:0;border:0}
+.booking-time-panel legend{padding:0}
+.booking-time-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.booking-time-option{position:relative;display:block!important;min-width:0;cursor:pointer}
+.booking-time-option input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.booking-time-option span{display:flex;align-items:center;justify-content:center;min-height:43px;padding:8px 4px;border:1px solid rgba(203,185,149,.25);background:rgba(7,7,6,.35);color:#c9c3b7;font-size:11px;font-weight:500;letter-spacing:.04em;transition:color .2s,border-color .2s,background .2s,box-shadow .2s}
+.booking-time-option:hover span{border-color:rgba(203,185,149,.7);color:#f0e5d0}
+.booking-time-option input:checked+span{border-color:#cbb995;background:linear-gradient(135deg,rgba(203,185,149,.24),rgba(203,185,149,.1));color:#f4e6ca;box-shadow:inset 0 0 0 1px rgba(203,185,149,.12)}
+.booking-time-option input:focus-visible+span{outline:2px solid #e0c99d;outline-offset:3px}
+.booking-schedule__hint{padding-left:11px;border-left:1px solid rgba(203,185,149,.5)}
+@media(max-width:390px){.booking-schedule{padding:18px 14px}.booking-time-grid{gap:7px}.booking-time-option span{min-height:41px;font-size:10px}}
