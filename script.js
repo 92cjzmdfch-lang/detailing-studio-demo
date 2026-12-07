@@ -259,6 +259,12 @@
   const servicesBookingView = document.querySelector(".services-view--booking");
   const servicesBack = document.querySelector(".services-back");
   const bookingForm = document.querySelector(".booking-form");
+  const visitDateInput = bookingForm?.querySelector('[name="visit_date"]');
+  if (visitDateInput) {
+    const now = new Date();
+    const localToday = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+    visitDateInput.min = localToday;
+  }
   let selectedService = "Детейлинг";
   function getSelectedSubservices() {
     const activeGroup = serviceGroups.find(group => group.dataset.group === selectedService);
@@ -354,7 +360,13 @@
         body: JSON.stringify({
           name: String(formData.get("name") || "").trim(),
           phone: String(formData.get("phone") || "").trim(),
-          note: String(formData.get("note") || "").trim(),
+          note: [
+            "Дата визита: " + new Date(String(formData.get("visit_date")) + "T00:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }),
+            "Желаемое время: " + String(formData.get("visit_time") || ""),
+            String(formData.get("note") || "").trim()
+          ].filter(Boolean).join(String.fromCharCode(10)),
+          visit_date: String(formData.get("visit_date") || ""),
+          visit_time: String(formData.get("visit_time") || ""),
           service: selectedService,
           subservices: chosen
         })
@@ -363,7 +375,7 @@
       if (!response.ok || !result.ok) {
         throw new Error(result.error || "Не удалось отправить заявку");
       }
-      status.textContent = "Заявка отправлена! Мы скоро свяжемся с вами.";
+      status.textContent = "Заявка отправлена! Свяжемся с вами, чтобы подтвердить дату и время.";
       bookingForm.reset();
     } catch (error) {
       console.error("Booking form submission failed:", error);
