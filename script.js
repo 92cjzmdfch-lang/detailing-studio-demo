@@ -374,7 +374,7 @@
   });
 
 
-  // Interactive before / after comparison slider.
+  // Single accessible before/after slider: mouse, touch, and keyboard.
   const comparison = document.querySelector(".before-after-visual");
   const comparisonRange = document.querySelector(".before-after-range");
   if (comparison && comparisonRange) {
@@ -383,7 +383,28 @@
       comparison.style.setProperty("--split", value + "%");
       comparisonRange.setAttribute("aria-valuetext", value + "% после");
     };
+    const setComparisonFromPointer = event => {
+      const rect = comparison.getBoundingClientRect();
+      if (!rect.width) return;
+      const value = Math.max(5, Math.min(95, ((event.clientX - rect.left) / rect.width) * 100));
+      comparisonRange.value = String(Math.round(value));
+      updateComparison();
+    };
+    let isDraggingComparison = false;
+    comparison.addEventListener("pointerdown", event => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      isDraggingComparison = true;
+      comparison.setPointerCapture(event.pointerId);
+      setComparisonFromPointer(event);
+    });
+    comparison.addEventListener("pointermove", event => {
+      if (isDraggingComparison) setComparisonFromPointer(event);
+    });
+    const stopComparisonDrag = () => { isDraggingComparison = false; };
+    comparison.addEventListener("pointerup", stopComparisonDrag);
+    comparison.addEventListener("pointercancel", stopComparisonDrag);
     comparisonRange.addEventListener("input", updateComparison);
+    comparisonRange.addEventListener("change", updateComparison);
     updateComparison();
   }
 
