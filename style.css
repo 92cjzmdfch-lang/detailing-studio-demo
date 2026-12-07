@@ -462,3 +462,12 @@ footer{border-color:rgba(201,174,125,.2)}
 .before-after-note{margin:14px 0 0;color:#78838a;font-size:9px;line-height:1.7}
 @media(max-width:760px){.before-after-section{padding:78px 6vw;grid-template-columns:1fr;gap:26px}.before-after-intro h2{font-size:clamp(44px,12vw,62px);margin:16px 0}.before-after-intro p{font-size:11px;margin-bottom:0}.before-after-visual{aspect-ratio:1/1;max-height:none}.before-after-tag{top:12px;padding:8px 10px;font-size:7px}.before-after-tag--before{left:12px}.before-after-tag--after{right:12px}.before-after-divider span{width:42px;height:42px}.before-after-note{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.before-after-divider,.before-after-image{transition:none}}
+
+
+/* Mercedes-Maybach S-Class demo image for the comparison slider.
+   Pexels photo by Igor Dedik; left side is intentionally muted as a visual demo,
+   not a claim that this exact vehicle was photographed before and after detailing. */
+.before-after-image{background-image:url("https://images.pexels.com/photos/10638649/pexels-photo-10638649.jpeg?cs=srgb&dl=pexels-idperson-10638649.jpg&fm=jpg");background-size:cover;background-position:center 58%}
+.before-after-image--before{filter:brightness(.55) saturate(.62) contrast(.92)}
+.before-after-image--after{filter:brightness(1.04) saturate(1.06) contrast(1.04)}
+@media(max-width:760px){.before-after-image{background-position:center 58%}}
