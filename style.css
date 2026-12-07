@@ -354,3 +354,56 @@ footer{border-color:rgba(201,174,125,.2)}
  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
  .motion-ready .reveal-item{opacity:1;transform:none}
 }
+
+
+/* BETA cinematic video experience — layered gold details and gentle motion */
+.scene-shell:after{
+ content:"";position:absolute;z-index:2;inset:18px;pointer-events:none;
+ border:1px solid rgba(211,185,132,.17);
+ box-shadow:inset 0 0 90px rgba(0,0,0,.16);
+}
+.scene-shell .process-video{
+ transform:scale(1.035);
+ will-change:opacity,transform;
+}
+.scene-shell .process-video.is-active{
+ animation:betaVideoDrift 18s ease-in-out infinite alternate;
+}
+.scene-shade:before{
+ content:"";position:absolute;inset:0;opacity:.42;
+ background:radial-gradient(ellipse at 70% 38%,transparent 8%,rgba(0,0,0,.22) 78%);
+}
+.scene-topline span:first-child:before{
+ content:"";display:inline-block;width:18px;height:1px;margin:0 10px 3px 0;
+ background:var(--gold);box-shadow:0 0 12px rgba(201,174,125,.55);
+}
+.scene-caption{filter:drop-shadow(0 8px 30px rgba(0,0,0,.22))}
+.scene-caption.is-scene-enter .caption-index,
+.scene-caption.is-scene-enter>p,
+.scene-caption.is-scene-enter h1{
+ animation:betaCaptionReveal .72s cubic-bezier(.2,.75,.2,1) both;
+}
+.scene-caption.is-scene-enter h1{animation-delay:.07s}
+.scene-caption.is-scene-enter>p:last-child{animation-delay:.14s}
+.progress-track{overflow:hidden;background:rgba(201,174,125,.22)}
+.progress-track i{box-shadow:0 0 12px rgba(211,185,132,.8);transition:width .2s linear}
+.scene-footer span:first-child{white-space:nowrap}
+@keyframes betaVideoDrift{
+ from{transform:scale(1.035) translate3d(-.35%,0,0)}
+ to{transform:scale(1.105) translate3d(.35%,-.35%,0)}
+}
+@keyframes betaCaptionReveal{
+ from{opacity:0;transform:translate3d(0,18px,0);filter:blur(5px)}
+ to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+}
+@media(max-width:760px){
+ .scene-shell:after{inset:8px;border-color:rgba(211,185,132,.12)}
+ .scene-shell .process-video.is-active{animation:betaVideoDrift 24s ease-in-out infinite alternate}
+ .scene-caption.is-scene-enter h1{animation-duration:.58s}
+}
+@media(prefers-reduced-motion:reduce){
+ .scene-shell .process-video.is-active{animation:none;transform:none}
+ .scene-caption.is-scene-enter .caption-index,
+ .scene-caption.is-scene-enter>p,
+ .scene-caption.is-scene-enter h1{animation:none}
+}
