@@ -374,6 +374,19 @@
   });
 
 
+  // Interactive before / after comparison slider.
+  const comparison = document.querySelector(".before-after-visual");
+  const comparisonRange = document.querySelector(".before-after-range");
+  if (comparison && comparisonRange) {
+    const updateComparison = () => {
+      const value = Number(comparisonRange.value);
+      comparison.style.setProperty("--split", value + "%");
+      comparisonRange.setAttribute("aria-valuetext", value + "% после");
+    };
+    comparisonRange.addEventListener("input", updateComparison);
+    updateComparison();
+  }
+
   // Lightweight scroll reveals. Keeps all content visible if IntersectionObserver is unavailable.
   const revealTargets = document.querySelectorAll(
     ".section-heading, .premium-card, .benefit-list article, .quick-pick, .steps-grid article, .studio-strip, .contact"
