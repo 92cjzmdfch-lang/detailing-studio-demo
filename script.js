@@ -320,15 +320,45 @@
     if (servicesBookingView) servicesBookingView.hidden = true;
     if (servicesListView) servicesListView.hidden = false;
   });
-  bookingForm?.addEventListener("submit", event => {
+  bookingForm?.addEventListener("submit", async event => {
     event.preventDefault();
     const existing = bookingForm.querySelector(".booking-confirmation");
     if (existing) existing.remove();
-    const note = document.createElement("p");
-    note.className = "booking-confirmation";
+    const status = document.createElement("p");
+    status.className = "booking-confirmation";
+    status.setAttribute("role", "status");
+    bookingForm.appendChild(status);
+
+    const submitButton = bookingForm.querySelector('button[type="submit"], input[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
+    status.textContent = "Отправляем заявку…";
+
+    const formData = new FormData(bookingForm);
     const chosen = getSelectedSubservices();
-    note.textContent = "Выбрано: «" + selectedService + "»" + (chosen.length ? " — " + chosen.join(", ") : "") + ". Форма оформления готова — подключение отправки заявки добавим следующим этапом. Данные не отправлены.";
-    bookingForm.appendChild(note);
+    try {
+      const response = await fetch("https://detailing-studio-demo-bot.onrender.com/site-lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: String(formData.get("name") || "").trim(),
+          phone: String(formData.get("phone") || "").trim(),
+          note: String(formData.get("note") || "").trim(),
+          service: selectedService,
+          subservices: chosen
+        })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok) {
+        throw new Error(result.error || "Не удалось отправить заявку");
+      }
+      status.textContent = "Заявка отправлена! Мы скоро свяжемся с вами.";
+      bookingForm.reset();
+    } catch (error) {
+      console.error("Booking form submission failed:", error);
+      status.textContent = "Не удалось отправить заявку. Попробуйте ещё раз чуть позже или свяжитесь с нами другим способом.";
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
   });
 
 })();
