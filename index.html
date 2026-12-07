@@ -185,19 +185,28 @@
         <div class="booking-schedule">
           <p class="booking-schedule__eyebrow">ШАГ 02 · ДАТА И ВРЕМЯ</p>
           <h3>Когда вам удобно?</h3>
-          <div class="booking-schedule__fields">
-            <label>ДАТА ВИЗИТА
-              <span class="booking-field-icon"><span>◷</span><input name="visit_date" type="date" required aria-label="Дата визита"></span>
-            </label>
-            <label>ЖЕЛАЕМОЕ ВРЕМЯ
-              <select name="visit_time" required>
-                <option value="" selected disabled>Выберите время</option>
-                <option>09:00</option><option>10:00</option><option>11:00</option>
-                <option>12:00</option><option>13:00</option><option>14:00</option>
-                <option>15:00</option><option>16:00</option><option>17:00</option>
-              </select>
-            </label>
+          <div class="booking-date-panel">
+            <label for="booking-visit-date">ДАТА ВИЗИТА</label>
+            <div class="booking-date-control">
+              <span class="booking-date-control__icon" aria-hidden="true">▦</span>
+              <input id="booking-visit-date" name="visit_date" type="date" required aria-label="Дата визита">
+              <span class="booking-date-control__caption">Выберите удобный день</span>
+            </div>
           </div>
+          <fieldset class="booking-time-panel">
+            <legend>ВЫБЕРИТЕ ВРЕМЯ</legend>
+            <div class="booking-time-grid">
+              <label class="booking-time-option"><input type="radio" name="visit_time" value="09:00" required><span>09:00</span></label>
+              <label class="booking-time-option"><input type="radio" name="visit_time" value="10:00"><span>10:00</span></label>
+              <label class="booking-time-option"><input type="radio" name="visit_time" value="11:00"><span>11:00</span></label>
+              <label class="booking-time-option"><input type="radio" name="visit_time" value="12:00"><span>12:00</span></label>
+              <label class="booking-time-option"><input type="radio" name="visit_time" value="13:00"><span>13:00</span></label>
+              <label class="booking-time-option"><input type="radio" name="visit_time" value="14:00"><span>14:00</span></label>
+              <label class="booking-time-option"><input type="radio" name="visit_time" value="15:00"><span>15:00</span></label>
+              <label class="booking-time-option"><input type="radio" name="visit_time" value="16:00"><span>16:00</span></label>
+              <label class="booking-time-option"><input type="radio" name="visit_time" value="17:00"><span>17:00</span></label>
+            </div>
+          </fieldset>
           <p class="booking-schedule__hint">Это пожелание по времени. Менеджер подтвердит запись в ответном сообщении.</p>
         </div>
         <label>ВАШЕ ИМЯ<input name="name" type="text" placeholder="Как к вам обращаться" autocomplete="name" required></label>
