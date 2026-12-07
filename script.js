@@ -62,12 +62,12 @@
   const videos = [$("#process-video"), $("#process-video-next")].filter(Boolean);
   const clips = [
     // Fresh cinematic Pexels footage, selected to keep the six-step story visually varied.
-    { scene: 0, src: "https://www.pexels.com/download/video/4863266/" },
-    { scene: 1, src: "https://www.pexels.com/download/video/6157864/" },
-    { scene: 2, src: "https://www.pexels.com/download/video/6157904/" },
-    { scene: 3, src: "https://www.pexels.com/download/video/6158133/" },
-    { scene: 4, src: "https://www.pexels.com/download/video/6872093/" },
-    { scene: 5, src: "https://www.pexels.com/download/video/6161372/" }
+    { scene: 0, src: "assets/videos/optimized/4863266-hd_1280_720_30fps-web.mp4" },
+    { scene: 1, src: "assets/videos/optimized/6157864-hd_1280_720_30fps-web.mp4" },
+    { scene: 2, src: "assets/videos/optimized/6157904-hd_1280_720_30fps-web.mp4" },
+    { scene: 3, src: "assets/videos/optimized/6158133-hd_1280_720_30fps-web.mp4" },
+    { scene: 4, src: "assets/videos/optimized/6872093-hd_1280_720_25fps-web.mp4" },
+    { scene: 5, src: "assets/videos/optimized/6161372-hd_1280_720_30fps-web.mp4" }
   ];
 
   let activeVideoIndex = -1;
