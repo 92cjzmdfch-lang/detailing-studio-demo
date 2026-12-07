@@ -439,3 +439,28 @@ footer{border-color:rgba(201,174,125,.2)}
 @media(prefers-reduced-motion:reduce){
   .scene-shell .process-video.is-active{animation:none;transform:none}
 }
+
+
+/* Premium appointment date and time fields */
+.booking-schedule{
+  margin:2px 0 4px;padding:20px 18px 17px;
+  border:1px solid rgba(203,185,149,.24);
+  background:linear-gradient(145deg,rgba(203,185,149,.09),rgba(255,255,255,.015));
+}
+.booking-schedule__eyebrow{margin:0 0 9px;color:#cbb995;font-size:8px;letter-spacing:.18em}
+.booking-schedule h3{margin:0 0 19px;color:#f1ece2;font:500 22px/1.2 Manrope,Arial,sans-serif;letter-spacing:-.03em}
+.booking-schedule__fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.booking-schedule__fields label{min-width:0}
+.booking-schedule__fields input,
+.booking-schedule__fields select{
+  box-sizing:border-box;width:100%;min-width:0;min-height:46px;padding:10px 8px;
+  border:1px solid rgba(203,185,149,.32);border-radius:2px;
+  background:#15130f;color:#f1ece2;font:12px Manrope,Arial,sans-serif;
+  color-scheme:dark;letter-spacing:0;
+}
+.booking-schedule__fields input:focus,
+.booking-schedule__fields select:focus{outline:1px solid #cbb995;border-color:#cbb995}
+.booking-schedule__fields select option{background:#15130f;color:#f1ece2}
+.booking-schedule__hint{margin:13px 0 0;color:#92908a;font-size:9px;line-height:1.65;letter-spacing:0}
+.booking-form input[type="date"]{accent-color:#cbb995}
+@media(max-width:390px){.booking-schedule{padding:17px 13px}.booking-schedule__fields{grid-template-columns:1fr;gap:13px}.booking-schedule h3{font-size:20px}}
