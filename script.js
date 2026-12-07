@@ -125,8 +125,13 @@
     video.muted = true;
     video.defaultMuted = true;
     video.playsInline = true;
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+    video.setAttribute("muted", "");
     video.loop = true;
-    video.preload = mobilePerformanceMode ? "none" : "auto";
+    // iOS Safari may defer a dynamically assigned video source indefinitely with preload="none".
+    // Allow the selected clip to buffer while retaining lazy, one-scene-at-a-time loading.
+    video.preload = "auto";
 
     video.addEventListener("canplay", () => {
       activateVideo(video, index, Number(video.dataset.scene));
