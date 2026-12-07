@@ -366,4 +366,25 @@
     }
   });
 
+
+  // Lightweight scroll reveals. Keeps all content visible if IntersectionObserver is unavailable.
+  const revealTargets = document.querySelectorAll(
+    ".section-heading, .premium-card, .benefit-list article, .quick-pick, .steps-grid article, .studio-strip, .contact"
+  );
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("motion-ready");
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-revealed");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -45px 0px" });
+    revealTargets.forEach(element => {
+      element.classList.add("reveal-item");
+      revealObserver.observe(element);
+    });
+  }
+
 })();
