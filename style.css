@@ -407,3 +407,35 @@ footer{border-color:rgba(201,174,125,.2)}
  .scene-caption.is-scene-enter>p,
  .scene-caption.is-scene-enter h1{animation:none}
 }
+
+
+/* Cinematic motion profiles for each detailing chapter */
+.scene-shell .process-video.is-active{
+  animation-name:betaVideoDriftLuxury;
+  animation-timing-function:ease-in-out;
+  animation-iteration-count:infinite;
+  animation-direction:alternate;
+  filter:brightness(.76) contrast(1.08) saturate(.86);
+}
+.scene-shell .process-video.is-active[data-scene="0"]{animation-duration:23s;--beta-scale-a:1.04;--beta-scale-b:1.105}
+.scene-shell .process-video.is-active[data-scene="1"]{animation-duration:19s;--beta-scale-a:1.055;--beta-scale-b:1.11}
+.scene-shell .process-video.is-active[data-scene="2"]{animation-duration:17s;--beta-scale-a:1.035;--beta-scale-b:1.095}
+.scene-shell .process-video.is-active[data-scene="3"]{animation-duration:21s;--beta-scale-a:1.045;--beta-scale-b:1.12}
+.scene-shell .process-video.is-active[data-scene="4"]{animation-duration:25s;--beta-scale-a:1.04;--beta-scale-b:1.09}
+.scene-shell .process-video.is-active[data-scene="5"]{animation-duration:28s;--beta-scale-a:1.035;--beta-scale-b:1.115}
+@keyframes betaVideoDriftLuxury{
+  from{transform:scale(var(--beta-scale-a,1.04)) translate3d(-.35%,.12%,0)}
+  to{transform:scale(var(--beta-scale-b,1.11)) translate3d(.35%,-.35%,0)}
+}
+@media(max-width:760px){
+  .scene-shell .process-video.is-active{filter:brightness(.7) contrast(1.06) saturate(.82)}
+  .scene-shell .process-video.is-active[data-scene="0"]{animation-duration:27s}
+  .scene-shell .process-video.is-active[data-scene="1"]{animation-duration:24s}
+  .scene-shell .process-video.is-active[data-scene="2"]{animation-duration:22s}
+  .scene-shell .process-video.is-active[data-scene="3"]{animation-duration:26s}
+  .scene-shell .process-video.is-active[data-scene="4"]{animation-duration:29s}
+  .scene-shell .process-video.is-active[data-scene="5"]{animation-duration:32s}
+}
+@media(prefers-reduced-motion:reduce){
+  .scene-shell .process-video.is-active{animation:none;transform:none}
+}
